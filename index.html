@@ -23,7 +23,7 @@
             --color-surface: #111111;     /* Panels, cards */
             --color-border: #1f1f1f;      /* Subtle dividers */
             --color-text-primary: #f5f5f5; /* Near white primary text */
-            --color-text-muted: #666666;   /* Secondary/body text */
+            --color-text-muted: #909090;   /* Secondary/body text */
             --color-text-faint: #333333;   /* Hints, faint labels */
             --color-white: #ffffff;        /* Accents, highlights */
 
@@ -743,7 +743,7 @@
         .reveal-label {
             font-family: var(--font-mono);
             font-size: 11px;
-            color: #555555;
+            color: #909090;
             letter-spacing: 0.2em;
             text-transform: uppercase;
             margin-bottom: 12px;
@@ -1463,13 +1463,45 @@
         }
 
         /* PLACEHOLDER: Sound design / subtle UI sounds on interaction */
+
+        /* Stability and progressive enhancement */
+        .hamburger-menu { border: 0; background: transparent; color: inherit; padding: 0; }
+        .card-nav { transition: height .35s cubic-bezier(.16,1,.3,1); }
+        .card-nav-content { overscroll-behavior: contain; }
+        .trajectory-card[hidden] { display: none !important; }
+        section[id] { scroll-margin-top: 96px; }
+        .hero { min-height: 100vh; height: auto; padding: 120px 0 60px; }
+        @supports (height: 100svh) {
+            .hero { min-height: 100svh; }
+            .loader-overlay { height: 100svh; }
+        }
+        html:not(.enhanced) .loader-overlay { display: none; }
+        html:not(.enhanced) body.loading { overflow: visible; }
+        html:not(.enhanced) .site-content,
+        html:not(.enhanced) :is(.hero-chip,.hero-role,.hero-tagline,.hero-ctas,.reveal-label,.reveal-p,.reveal-single,.reveal-card) {
+            opacity: 1; transform: none;
+        }
+        html:not(.enhanced) :is(.hero-word,.reveal-word) { transform: none; clip-path: none; }
+        html:not(.enhanced) .card-nav-container { position: relative; top: auto; left: auto; margin: 16px auto; }
+        html:not(.enhanced) .card-nav { height: auto !important; }
+        html:not(.enhanced) .card-nav-top { position: relative; }
+        html:not(.enhanced) .card-nav-content { position: static; visibility: visible; pointer-events: auto; }
+        html:not(.enhanced) :is(.hamburger-menu,.trajectory-tabs) { display: none; }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0ms !important; }
+            .loader-overlay { display: none !important; }
+            .site-content, .hero-chip, .hero-role, .hero-tagline, .hero-ctas,
+            .reveal-label, .reveal-p, .reveal-single, .reveal-card { opacity: 1; transform: none; }
+            .hero-word, .reveal-word { transform: none; clip-path: none; }
+        }
     </style>
 </head>
 
-<body class="loading">
+<body>
 
     <!-- PAGE LOADER -->
-    <div id="loader" class="loader-overlay">
+    <div id="loader" class="loader-overlay" aria-hidden="true">
         <div class="loader-panel loader-panel-top"></div>
         <div class="loader-panel loader-panel-bottom"></div>
         <div class="loader-counter">00</div>
@@ -1481,20 +1513,20 @@
 
         <!-- ── NAVBAR (CardNav Component) ──── -->
         <div class="card-nav-container">
-            <nav class="card-nav">
+            <nav class="card-nav" aria-label="Main navigation">
                 <div class="card-nav-top">
                     <!-- Hamburger Menu Toggle -->
-                    <div class="hamburger-menu" role="button" aria-label="Open menu" tabindex="0">
-                        <div class="hamburger-line"></div>
-                        <div class="hamburger-line"></div>
-                    </div>
+                    <button type="button" class="hamburger-menu" aria-label="Open menu" aria-expanded="false" aria-controls="nav-content">
+                        <span class="hamburger-line"></span>
+                        <span class="hamburger-line"></span>
+                    </button>
 
                     <!-- Call To Action -->
                     <a href="#contact" class="card-nav-cta-button">Contact</a>
                 </div>
 
                 <!-- Expanded Cards Content -->
-                <div class="card-nav-content" aria-hidden="true">
+                <div class="card-nav-content" id="nav-content">
                     <!-- Card 01: About -->
                     <div class="nav-card" style="background-color: var(--color-surface); color: var(--color-text-primary);">
                         <div class="nav-card-label">About</div>
@@ -1574,7 +1606,7 @@
                     
                     <div class="hero-ctas">
                         <a href="#projects" class="cta-link-text">View Projects →</a>
-                        <a href="#" class="cta-btn-outline">Download CV</a>
+                        <a href="#contact" class="cta-btn-outline">Request CV</a>
                     </div>
                 </div>
             </div>
@@ -1695,10 +1727,10 @@
             <div class="container">
                 <div class="trajectory-header">
                     <h2 class="trajectory-title-h2">Trajectory</h2>
-                    <div class="trajectory-tabs" role="tablist">
-                        <button class="trajectory-tab active" data-tab="education" role="tab" aria-selected="true">Education</button>
-                        <button class="trajectory-tab" data-tab="positions" role="tab" aria-selected="false">Positions</button>
-                        <button class="trajectory-tab" data-tab="achievements" role="tab" aria-selected="false">Achievements</button>
+                    <div class="trajectory-tabs" role="group" aria-label="Filter trajectory">
+                        <button class="trajectory-tab active" data-tab="education" type="button" aria-pressed="true">Education</button>
+                        <button class="trajectory-tab" data-tab="positions" type="button" aria-pressed="false">Positions</button>
+                        <button class="trajectory-tab" data-tab="achievements" type="button" aria-pressed="false">Achievements</button>
                     </div>
                 </div>
                 
@@ -1706,7 +1738,7 @@
                     <!-- EDUCATION CARDS -->
                     <div class="trajectory-card reveal-card" data-category="education">
                         <div class="trajectory-card-date">Aug 2025 – May 2029</div>
-                        <h3 class="trajectory-card-title">BSc in Data Science and Applications</h3>
+                        <h3 class="trajectory-card-title">BS in Data Science and Applications</h3>
                         <div class="trajectory-card-org">Indian Institute of Technology Madras</div>
                         <ul class="trajectory-card-bullets">
                             <li>Foundation level program focusing on programming, data analysis, and statistics</li>
@@ -1788,7 +1820,7 @@
                     <div class="project-card reveal-card">
                         <div class="project-top">
                             <span class="project-number">01</span>
-                            <a href="https://github.com/hashiiym" target="_blank" rel="noopener" class="project-icon-link" aria-label="View SparkHub Source">↗</a>
+                            <a href="https://github.com/hashiiym/sparkhub" target="_blank" rel="noopener" class="project-icon-link" aria-label="View SparkHub Source">↗</a>
                         </div>
                         <div class="project-middle">
                             <h3 class="project-title">SparkHub</h3>
@@ -1800,8 +1832,7 @@
                             </div>
                         </div>
                         <div class="project-bottom">
-                            <a href="https://github.com/hashiiym" target="_blank" rel="noopener" class="project-action-link">GitHub ↗</a>
-                            <a href="#" class="project-action-link">Details →</a>
+                            <a href="https://github.com/hashiiym/sparkhub" target="_blank" rel="noopener" class="project-action-link">GitHub ↗</a>
                         </div>
                     </div>
                     
@@ -1809,7 +1840,7 @@
                     <div class="project-card reveal-card">
                         <div class="project-top">
                             <span class="project-number">02</span>
-                            <a href="https://github.com/hashiiym" target="_blank" rel="noopener" class="project-icon-link" aria-label="View RFID Attendance Source">↗</a>
+                            <a href="https://github.com/hashiiym/attendancesystem" target="_blank" rel="noopener" class="project-icon-link" aria-label="View RFID Attendance Source">↗</a>
                         </div>
                         <div class="project-middle">
                             <h3 class="project-title">RFID Attendance System</h3>
@@ -1821,8 +1852,7 @@
                             </div>
                         </div>
                         <div class="project-bottom">
-                            <a href="https://github.com/hashiiym" target="_blank" rel="noopener" class="project-action-link">GitHub ↗</a>
-                            <a href="#" class="project-action-link">Details →</a>
+                            <a href="https://github.com/hashiiym/attendancesystem" target="_blank" rel="noopener" class="project-action-link">GitHub ↗</a>
                         </div>
                     </div>
                     
@@ -1830,7 +1860,7 @@
                     <div class="project-card reveal-card">
                         <div class="project-top">
                             <span class="project-number">03</span>
-                            <a href="https://github.com/hashiiym" target="_blank" rel="noopener" class="project-icon-link" aria-label="View Imagine Cup Source">↗</a>
+                            
                         </div>
                         <div class="project-middle">
                             <h3 class="project-title">Imagine Cup MVP</h3>
@@ -1842,8 +1872,7 @@
                             </div>
                         </div>
                         <div class="project-bottom">
-                            <a href="https://github.com/hashiiym" target="_blank" rel="noopener" class="project-action-link">GitHub ↗</a>
-                            <a href="#" class="project-action-link">Details →</a>
+                            <span class="project-action-link">Source link pending</span>
                         </div>
                     </div>
                 </div>
@@ -1875,7 +1904,7 @@
         <footer>
             <div class="container">
                 <div class="footer-content">
-                    <div class="footer-left">© 2025 Muhammed Hashim C H</div>
+                    <div class="footer-left">© <span id="copyright-year">2026</span> Muhammed Hashim C H</div>
                     <div class="footer-right">Designed & built with intent.</div>
                 </div>
             </div>
@@ -1883,12 +1912,23 @@
 
     </div>
 
-    <!-- GSAP for CardNav animation -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 
     <!-- ── SCRIPTS ─────────────────────── -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const year = document.getElementById('copyright-year');
+            if (year) year.textContent = new Date().getFullYear();
+            document.documentElement.classList.add('enhanced');
+            if (!reducedMotion) document.body.classList.add('loading');
+            let introComplete = false;
+            // Fail open if animation initialization fails.
+            const introWatchdog = setTimeout(() => {
+                if (!introComplete) {
+                    document.documentElement.classList.remove('enhanced');
+                    document.body.classList.remove('loading');
+                }
+            }, 4500);
             
             // 1. Heading Reveal Word Splitter (Runs immediately on load)
             const headings = document.querySelectorAll('.reveal-heading');
@@ -1933,7 +1973,7 @@
             const siteContent = document.querySelector('.site-content');
 
             let loaderStartTime = null;
-            const loaderDuration = 1800; // Step 1: Counter ~1.8s
+            const loaderDuration = 650; // Decorative intro, not actual loading progress
 
             function easeOutQuad(x) {
                 return 1 - (1 - x) * (1 - x);
@@ -1956,7 +1996,14 @@
             }
 
             // Fire Counter Animation immediately on page initialization
-            requestAnimationFrame(runLoaderCounter);
+            if (reducedMotion) {
+                loaderOverlay.style.display = 'none';
+                siteContent.style.opacity = '1';
+                introComplete = true;
+                clearTimeout(introWatchdog);
+            } else {
+                requestAnimationFrame(runLoaderCounter);
+            }
 
             function triggerLoaderWipe() {
                 // Step 2: Wipe line sweeps left to right (Duration: 0.4s)
@@ -1987,6 +2034,8 @@
                     loaderOverlay.style.display = 'none';
                     // Step 4: Fade in content & run Hero animations
                     runHeroAnimations();
+                    introComplete = true;
+                    clearTimeout(introWatchdog);
                 }, 600);
             }
 
@@ -2044,182 +2093,80 @@
                 }
             }, { passive: true });
 
-            // 4. CardNav GSAP Integration
+
+            // 4. Navigation: native events and CSS transitions, no CDN dependency.
             const navEl = document.querySelector('.card-nav');
             const contentEl = document.querySelector('.card-nav-content');
-            const cards = document.querySelectorAll('.nav-card');
             const hamburgerMenu = document.querySelector('.hamburger-menu');
             const navCardLinks = document.querySelectorAll('.nav-card-link');
-
             let isExpanded = false;
-            let tl = null;
 
-            function calculateHeight() {
-                if (!navEl) return 350;
-                if (contentEl) {
-                    const wasVisible = contentEl.style.visibility;
-                    const wasPointerEvents = contentEl.style.pointerEvents;
-                    const wasPosition = contentEl.style.position;
-                    const wasHeight = contentEl.style.height;
-
-                    contentEl.style.visibility = 'visible';
-                    contentEl.style.pointerEvents = 'auto';
-                    contentEl.style.position = 'static';
-                    contentEl.style.height = 'auto';
-
-                    const topBar = 60;
-                    const padding = 16;
-                    const contentHeight = contentEl.scrollHeight;
-
-                    contentEl.style.visibility = wasVisible;
-                    contentEl.style.pointerEvents = wasPointerEvents;
-                    contentEl.style.position = wasPosition;
-                    contentEl.style.height = wasHeight;
-
-                    const totalHeight = topBar + contentHeight + padding;
-                    const maxNavHeight = window.innerHeight - (window.innerWidth <= 768 ? 32 : 48);
-                    return Math.min(totalHeight, maxNavHeight);
-                }
-                return 350;
+            function updateNavHeight() {
+                if (!isExpanded) return;
+                const available = Math.max(60, window.innerHeight - (window.innerWidth <= 768 ? 32 : 48));
+                navEl.style.height = Math.min(60 + contentEl.scrollHeight, available) + 'px';
             }
 
-            function createTimeline() {
-                if (!navEl) return null;
-
-                gsap.set(navEl, { height: 60, overflow: 'hidden' });
-                gsap.set(cards, { y: 50, opacity: 0 });
-
-                const newTl = gsap.timeline({ paused: true });
-
-                newTl.to(navEl, {
-                    height: calculateHeight,
-                    duration: 0.4,
-                    ease: 'power3.out'
-                });
-
-                newTl.to(cards, {
-                    y: 0,
-                    opacity: 1,
-                    duration: 0.4,
-                    ease: 'power3.out',
-                    stagger: 0.08
-                }, '-=0.1');
-
-                return newTl;
+            function setMenu(open, restoreFocus = false) {
+                isExpanded = open;
+                hamburgerMenu.classList.toggle('open', open);
+                navEl.classList.toggle('open', open);
+                hamburgerMenu.setAttribute('aria-expanded', String(open));
+                hamburgerMenu.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+                contentEl.setAttribute('aria-hidden', String(!open));
+                contentEl.inert = !open;
+                if (open) updateNavHeight();
+                else navEl.style.height = '60px';
+                if (restoreFocus) hamburgerMenu.focus();
             }
 
-            tl = createTimeline();
-
-            function toggleMenu() {
-                if (!tl) return;
-                if (!isExpanded) {
-                    isExpanded = true;
-                    hamburgerMenu.classList.add('open');
-                    navEl.classList.add('open');
-                    tl.play(0);
-                } else {
-                    hamburgerMenu.classList.remove('open');
-                    tl.eventCallback('onReverseComplete', () => {
-                        isExpanded = false;
-                        navEl.classList.remove('open');
-                    });
-                    tl.reverse();
-                }
-            }
-
-            hamburgerMenu.addEventListener('click', toggleMenu);
-
-            navCardLinks.forEach(link => {
-                link.addEventListener('click', () => {
-                    if (isExpanded) {
-                        toggleMenu();
-                    }
-                });
-            });
-
-            window.addEventListener('resize', () => {
-                if (!tl) return;
-                if (isExpanded) {
-                    const newHeight = calculateHeight();
-                    gsap.set(navEl, { height: newHeight });
-                    tl.kill();
-                    tl = createTimeline();
-                    if (tl) {
-                        tl.progress(1);
-                    }
-                } else {
-                    tl.kill();
-                    tl = createTimeline();
+            setMenu(false);
+            hamburgerMenu.addEventListener('click', () => setMenu(!isExpanded));
+            navEl.addEventListener('click', event => {
+                if (isExpanded && event.target.closest('a')) {
+                    setMenu(false, contentEl.contains(document.activeElement));
                 }
             });
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape' && isExpanded) setMenu(false, true);
+            });
+            document.addEventListener('click', event => {
+                if (isExpanded && !navEl.contains(event.target)) setMenu(false, contentEl.contains(document.activeElement));
+            });
+            window.addEventListener('resize', updateNavHeight);
 
-            // Trajectory tab switching and card filtering with GSAP animations
+            // 5. Trajectory filters: update state synchronously to avoid animation races.
             const trajectoryTabs = document.querySelectorAll('.trajectory-tab');
             const trajectoryCards = document.querySelectorAll('.trajectory-card');
 
-            function filterTrajectoryCategory(category) {
-                const cardsToShow = [];
-                const cardsToHide = [];
-
-                trajectoryCards.forEach(card => {
-                    if (card.getAttribute('data-category') === category) {
-                        cardsToShow.push(card);
-                    } else {
-                        cardsToHide.push(card);
-                    }
+            function filterTrajectoryCategory(category, animate = false) {
+                trajectoryTabs.forEach(tab => {
+                    const selected = tab.dataset.tab === category;
+                    tab.classList.toggle('active', selected);
+                    tab.setAttribute('aria-pressed', String(selected));
                 });
-
-                // Fade out current active cards, then fade in new category cards
-                gsap.to(cardsToHide, {
-                    opacity: 0,
-                    y: 15,
-                    duration: 0.2,
-                    stagger: 0.04,
-                    ease: 'power2.in',
-                    onComplete: () => {
-                        cardsToHide.forEach(card => {
-                            card.style.display = 'none';
-                            card.classList.remove('active'); // Reset stagger observer states
-                        });
-
-                        cardsToShow.forEach(card => {
-                            card.style.display = 'block';
-                        });
-
-                        gsap.fromTo(cardsToShow,
-                            { opacity: 0, y: 15 },
-                            { opacity: 1, y: 0, duration: 0.3, stagger: 0.08, ease: 'power2.out' }
-                        );
+                trajectoryCards.forEach(card => {
+                    const visible = card.dataset.category === category;
+                    if (typeof card.getAnimations === 'function') card.getAnimations().forEach(animation => animation.cancel());
+                    card.hidden = !visible;
+                    if (visible && animate) {
+                        card.classList.add('active');
+                        if (!reducedMotion && typeof card.animate === 'function') {
+                            card.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 250, easing: 'ease-out' });
+                        }
                     }
                 });
             }
 
             trajectoryTabs.forEach(tab => {
                 tab.addEventListener('click', () => {
-                    if (tab.classList.contains('active')) return;
-
-                    trajectoryTabs.forEach(t => {
-                        t.classList.remove('active');
-                        t.setAttribute('aria-selected', 'false');
-                    });
-
-                    tab.classList.add('active');
-                    tab.setAttribute('aria-selected', 'true');
-
-                    const category = tab.getAttribute('data-tab');
-                    filterTrajectoryCategory(category);
+                    if (!tab.classList.contains('active')) filterTrajectoryCategory(tab.dataset.tab, true);
                 });
             });
-
-            // Initial load filter: only show active tab category (education)
-            trajectoryCards.forEach(card => {
-                if (card.getAttribute('data-category') !== 'education') {
-                    card.style.display = 'none';
-                    card.style.opacity = 0;
-                }
-            });
+            filterTrajectoryCategory('education');
 
             // 6. IntersectionObserver for Reveal Animations on Scroll
+            if ('IntersectionObserver' in window && !reducedMotion) {
             const observeOptions = {
                 root: null,
                 rootMargin: '0px 0px -10% 0px',
@@ -2269,7 +2216,7 @@
 
             const sectionActiveObserverOptions = {
                 root: null,
-                rootMargin: '-40% 0px -60% 0px',
+                rootMargin: '-35% 0px -50% 0px',
                 threshold: 0
             };
 
@@ -2289,13 +2236,16 @@
             }, sectionActiveObserverOptions);
 
             sections.forEach(section => sectionActiveObserver.observe(section));
+            } else {
+                document.querySelectorAll('.section-header,.reveal-p,.reveal-single,.grid-stagger').forEach(el => el.classList.add('active'));
+            }
 
             // 8. Hero Section Parallax and Mouse Glow follow behavior
             const heroSection = document.getElementById('home');
             const heroGlow = document.getElementById('hero-glow');
             const circuitImg = document.getElementById('hero-circuit');
 
-            if (heroSection && heroGlow) {
+            if (!reducedMotion && heroSection && heroGlow && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
                 heroSection.addEventListener('mousemove', (e) => {
                     heroGlow.style.left = `${e.clientX}px`;
                     heroGlow.style.top = `${e.clientY}px`;
@@ -2310,7 +2260,7 @@
                 });
             }
 
-            if (circuitImg) {
+            if (!reducedMotion && circuitImg) {
                 window.addEventListener('scroll', () => {
                     const scrollY = window.scrollY;
                     if (scrollY < window.innerHeight) {

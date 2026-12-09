@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Muhammed Hashim C H — Portfolio
 
-## Getting Started
+A personal portfolio for electronics, embedded systems, IoT and software projects, built using plain HTML, CSS and JavaScript.
 
-First, run the development server:
+## Run locally
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```sh
+python -m http.server 8000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:8000. No npm dependencies or framework build are required for `index.html`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Main files
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `index.html` — page markup, responsive styles and interactions.
+- `circuit.png` — decorative hero artwork.
 
-## Learn More
+## Deployment
 
-To learn more about Next.js, take a look at the following resources:
+Serve the repository as a static site. Verify the hosting project points to this repository and the intended production branch before deployment.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Smoke-test checklist
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- [ ] Load the page on desktop and mobile; intro finishes and content is visible.
+- [ ] Open and close the navigation with mouse, touch, Enter, Space and Escape; test resizing and internal anchors.
+- [ ] Switch Trajectory categories rapidly; only the selected category should be visible.
+- [ ] Enable reduced motion; verify content is visible without the intro animation.
+- [ ] Disable JavaScript; verify sections and navigation links remain accessible.
+- [ ] Check project repository links, contact links and browser console.
+- [ ] Check narrow screens and landscape for clipping and horizontal overflow.
 
-## Deploy on Vercel
+## Content still needed
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- A current CV PDF for a genuine download link (the existing CTA requests a CV via the contact section).
+- The correct Imagine Cup project repository or project page.
+- Confirm the LinkedIn and other external profile URLs and current academic and role information.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

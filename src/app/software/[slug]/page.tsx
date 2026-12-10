@@ -5,7 +5,7 @@ import { PageShell } from '@/components/layout/PageShell';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { TechnicalLabel } from '@/components/ui/TechnicalLabel';
 import { Badge } from '@/components/ui/Badge';
-import { ProjectVisual } from '@/components/projects/ProjectVisual';
+import { ProjectCoverVisual } from '@/components/projects/ProjectCoverVisual';
 import {
   getPublicProjectBySlug,
   getPublicProjectsByWorld,
@@ -95,7 +95,7 @@ export default async function SoftwareCaseStudyPage({
               </span>
             </div>
             <div className="p-6">
-              <ProjectVisual kind={project.visualKind} />
+              <ProjectCoverVisual project={project} detail />
             </div>
           </div>
 

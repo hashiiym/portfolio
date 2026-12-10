@@ -290,6 +290,27 @@ function resolveVisualKind(
   return world === 'hardware' ? 'rfid-schematic' : 'sparkhub-ui';
 }
 
+// Only explicitly public image assets may be rendered on the public site.
+function mapPublicProjectImage(value: unknown, title: string, order = 0): ProjectMediaItem | undefined {
+  const asset = asRecord(value);
+  if (!asset || asset.visibility !== 'public' || asset.bucket !== 'portfolio-public') return undefined;
+  const mime = asString(asset.mime_type);
+  if (!mime?.startsWith('image/')) return undefined;
+  const url = sanitizePublicUrl(asString(asset.public_url));
+  const id = asString(asset.id);
+  if (!id || !url || !/^https?:\/\//i.test(url)) return undefined;
+  return {
+    id,
+    url,
+    alt: asString(asset.alt_text) ?? `${title} project image`,
+    caption: asString(asset.caption),
+    mediaType: asString(asset.asset_kind),
+    displayOrder: order,
+  };
+}
+
+const PROJECT_SELECT = '*, cover_media:media_assets!projects_cover_media_id_fkey(id,public_url,alt_text,caption,asset_kind,mime_type,visibility,bucket), project_media(*, media_assets!project_media_media_id_fkey(id,public_url,alt_text,caption,asset_kind,mime_type,visibility,bucket)), project_components(*)';
+
 function mapProjectRow(row: UnknownRow, index: number): ProjectItem | null {
   if (!isRowPubliclyVisible(row)) return null;
 
@@ -313,21 +334,15 @@ function mapProjectRow(row: UnknownRow, index: number): ProjectItem | null {
     })
     .filter((entry): entry is ProjectSpec => entry !== null);
 
+  const coverImage = mapPublicProjectImage(row.cover_media, title);
   const rawMedia = Array.isArray(row.project_media) ? row.project_media : [];
   const media: ProjectMediaItem[] = rawMedia
     .map((entry, idx): ProjectMediaItem | null => {
       const rec = asRecord(entry);
       if (!rec) return null;
-      const url = sanitizePublicUrl(asString(rec.url ?? rec.public_url));
-      if (!url) return null;
-      return {
-        id: asString(rec.id) ?? `${slug}-media-${idx}`,
-        url,
-        alt: asString(rec.alt ?? rec.caption) ?? `${title} preview`,
-        caption: asString(rec.caption),
-        mediaType: asString(rec.media_type ?? rec.type),
-        displayOrder: asNumber(rec.display_order, idx),
-      };
+      const image = mapPublicProjectImage(rec.media_assets, title, asNumber(rec.display_order, idx));
+      if (!image || image.id === coverImage?.id) return null;
+      return { ...image, id: asString(rec.id) ?? image.id, caption: asString(rec.caption) ?? image.caption };
     })
     .filter((entry): entry is ProjectMediaItem => entry !== null)
     .sort((a, b) => a.displayOrder - b.displayOrder);
@@ -365,20 +380,16 @@ function mapProjectRow(row: UnknownRow, index: number): ProjectItem | null {
     id: asString(row.id) ?? fallbackMatch?.id ?? slug,
     slug,
     number:
-      asString(row.number ?? row.display_number) ??
+      asString(row.project_number ?? row.number ?? row.display_number) ??
       fallbackMatch?.number ??
       String(index + 1).padStart(2, '0'),
     world,
     featured: asBoolean(row.featured, fallbackMatch?.featured ?? true),
     title,
     description,
-    tech:
-      asStringArray(row.tech ?? row.tech_stack).length > 0
-        ? asStringArray(row.tech ?? row.tech_stack)
-        : fallbackMatch?.tech ?? [],
-    githubUrl:
-      sanitizePublicUrl(asString(row.github_url)) ?? fallbackMatch?.githubUrl,
-    liveUrl: sanitizePublicUrl(asString(row.live_url)) ?? fallbackMatch?.liveUrl,
+    tech: Array.isArray(row.tech_tags) ? asStringArray(row.tech_tags) : asStringArray(row.tech ?? row.tech_stack),
+    githubUrl: sanitizePublicUrl(asString(row.repo_url ?? row.github_url)),
+    liveUrl: sanitizePublicUrl(asString(row.demo_url ?? row.live_url)),
     docsUrl: sanitizePublicUrl(asString(row.docs_url)) ?? fallbackMatch?.docsUrl,
     detailsUrl: `/${world}/${slug}`,
     visualKind: resolveVisualKind(slug, world, asString(row.visual_kind)),
@@ -421,6 +432,7 @@ function mapProjectRow(row: UnknownRow, index: number): ProjectItem | null {
       challenges: asStringArray(rawCaseStudy?.challenges),
       futureImprovements: asStringArray(rawCaseStudy?.future_improvements),
     },
+    coverImage,
     media,
     components,
   };
@@ -682,7 +694,7 @@ export const getPublicProjects = unstable_cache(
     try {
       const { data, error } = await supabase
         .from('projects')
-        .select('*, project_media(*), project_components(*)')
+        .select(PROJECT_SELECT)
         .order('display_order', { ascending: true });
 
       if (error || !data || data.length === 0) {
@@ -735,7 +747,7 @@ export async function getPublicProjectBySlug(
       try {
         const { data, error } = await supabase
           .from('projects')
-          .select('*, project_media(*), project_components(*)')
+          .select(PROJECT_SELECT)
           .eq('slug', slug)
           .maybeSingle();
 

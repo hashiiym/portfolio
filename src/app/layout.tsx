@@ -8,7 +8,7 @@ import './globals.css';
 
 const playfair = Playfair_Display({
   subsets: ['latin'],
-  weight: ['700'],
+  weight: 'variable',
   variable: '--font-playfair',
   display: 'swap',
 });

@@ -15,6 +15,7 @@ import { HardwareProjectCard } from '@/components/hardware/HardwareProjectCard';
 import { SoftwareProjectCard } from '@/components/software/SoftwareProjectCard';
 import { LabEntryLink } from '@/components/projects/LabEntryLink';
 import { SectionHeader } from '@/components/ui/SectionHeader';
+import { EmptyState } from '@/components/ui/EmptyState';
 import type { ProjectItem } from '@/types/project';
 
 const PANEL_ID = 'project-showcase-panel';
@@ -87,23 +88,33 @@ export function ProjectShowcase({
               <div className="world-intro-meta">{worldConfig.indexSummary}</div>
             </div>
 
-            <div className="projects-grid">
-              {activeProjects.map((project, index) =>
-                isHardware ? (
-                  <HardwareProjectCard
-                    key={project.id}
-                    project={project}
-                    index={index}
-                  />
-                ) : (
-                  <SoftwareProjectCard
-                    key={project.id}
-                    project={project}
-                    index={index}
-                  />
-                )
-              )}
-            </div>
+            {activeProjects.length > 0 ? (
+              <div className="projects-grid">
+                {activeProjects.map((project, index) =>
+                  isHardware ? (
+                    <HardwareProjectCard
+                      key={project.id}
+                      project={project}
+                      index={index}
+                    />
+                  ) : (
+                    <SoftwareProjectCard
+                      key={project.id}
+                      project={project}
+                      index={index}
+                    />
+                  )
+                )}
+              </div>
+            ) : (
+              <EmptyState
+                label={worldConfig.label}
+                title={`No published ${activeWorld} projects yet.`}
+                description={`Published ${activeWorld} entries will appear here once marked public and published.`}
+                actionHref={worldConfig.ctaHref}
+                actionLabel={worldConfig.ctaLabel}
+              />
+            )}
 
             <div className="showcase-footer">
               <span className="showcase-footer-note">

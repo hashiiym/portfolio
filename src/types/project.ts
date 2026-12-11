@@ -61,6 +61,7 @@ export interface ProjectItem {
   previewRoute: string;
   specs: ProjectSpec[];
   caseStudy: CaseStudySections;
+  coverImage?: ProjectMediaItem;
   media?: ProjectMediaItem[];
   components?: ProjectComponentItem[];
 }

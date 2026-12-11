@@ -379,6 +379,20 @@ function mapProjectRow(row: UnknownRow, index: number): ProjectItem | null {
   const hardware = asRecord(row.hardware_specs);
   const software = asRecord(row.software_specs);
   const isManaged = Object.prototype.hasOwnProperty.call(row, 'tech_tags');
+
+  const derivedSpecs: ProjectSpec[] = [];
+  if (specs.length === 0) {
+    const platform = asString(hardware?.mcu_or_platform);
+    const power = asString(hardware?.power_profile);
+    const firmware = asString(hardware?.firmware_summary);
+    const target = asString(software?.deployment_target);
+    const stackDetails = asString(software?.tech_stack_details);
+    if (platform) derivedSpecs.push({ label: 'PLATFORM', value: platform });
+    if (power) derivedSpecs.push({ label: 'POWER', value: power });
+    if (firmware) derivedSpecs.push({ label: 'FIRMWARE', value: firmware });
+    if (target) derivedSpecs.push({ label: 'TARGET', value: target });
+    if (stackDetails) derivedSpecs.push({ label: 'STACK', value: stackDetails });
+  }
   const description =
     asString(row.description ?? row.summary) ??
     fallbackMatch?.description ??
@@ -410,7 +424,11 @@ function mapProjectRow(row: UnknownRow, index: number): ProjectItem | null {
       fallbackMatch?.previewRoute ??
       `${slug}`,
     specs:
-      specs.length > 0 ? specs : fallbackMatch?.specs ?? [],
+      specs.length > 0
+        ? specs
+        : derivedSpecs.length > 0
+          ? derivedSpecs.slice(0, 3)
+          : fallbackMatch?.specs ?? [],
     caseStudy: {
       overview:
         asString(row.description_markdown ?? rawCaseStudy?.overview ?? row.overview) ??

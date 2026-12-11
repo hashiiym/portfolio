@@ -38,6 +38,13 @@ export function ProjectShowcase({
   const activeProjects =
     featuredProjects.length > 0 ? featuredProjects : worldProjects;
   const isHardware = activeWorld === 'hardware';
+  const isCompactGrid = activeProjects.length >= 3;
+  const countLabel = String(activeProjects.length).padStart(2, '0');
+  const worldSummary = `${countLabel} ${
+    isHardware
+      ? 'FEATURED SYSTEMS · EMBEDDED & EDGE'
+      : 'FEATURED PRODUCTS · WEB & AI'
+  }`;
 
   return (
     <>
@@ -85,11 +92,15 @@ export function ProjectShowcase({
                   {worldConfig.description}
                 </p>
               </div>
-              <div className="world-intro-meta">{worldConfig.indexSummary}</div>
+              <div className="world-intro-meta">{worldSummary}</div>
             </div>
 
             {activeProjects.length > 0 ? (
-              <div className="projects-grid">
+              <div
+                className={`projects-grid${
+                  isCompactGrid ? ' projects-grid--compact' : ''
+                }`}
+              >
                 {activeProjects.map((project, index) =>
                   isHardware ? (
                     <HardwareProjectCard

@@ -57,12 +57,12 @@ export default async function JournalArticlePage({ params }: JournalSlugProps) {
   if (remoteArticle) {
     return (
       <PageShell>
-        <section className="pt-36 pb-24">
+        <section className="pt-24 pb-16 sm:pt-36 sm:pb-24">
           <PageContainer>
-            <div className="mb-8">
+            <div className="mb-6 sm:mb-8">
               <Link
                 href="/journal"
-                className="font-mono text-xs uppercase tracking-[0.14em] text-[var(--color-text-muted)] hover:text-white transition-colors"
+                className="min-h-[44px] inline-flex items-center font-mono text-xs uppercase tracking-[0.14em] text-[var(--color-text-muted)] hover:text-white transition-colors"
               >
                 ← Back to Journal
               </Link>
@@ -72,7 +72,7 @@ export default async function JournalArticlePage({ params }: JournalSlugProps) {
               <TechnicalLabel className="mb-3">
                 {`${remoteArticle.frontmatter.category} · ${remoteArticle.frontmatter.date} · ${remoteArticle.readingTimeMinutes} MIN READ`}
               </TechnicalLabel>
-              <h1 className="font-display text-4xl sm:text-5xl font-bold text-white mb-4">
+              <h1 className="font-display text-3xl sm:text-5xl font-bold text-white mb-4 leading-[1.12]">
                 {remoteArticle.frontmatter.title}
               </h1>
               <p className="font-sans text-[17px] leading-relaxed text-[var(--color-text-secondary)] mb-6">
@@ -116,12 +116,12 @@ export default async function JournalArticlePage({ params }: JournalSlugProps) {
 
   return (
     <PageShell>
-      <section className="pt-36 pb-24">
+      <section className="pt-24 pb-16 sm:pt-36 sm:pb-24">
         <PageContainer>
-          <div className="mb-8">
+          <div className="mb-6 sm:mb-8">
             <Link
               href="/journal"
-              className="font-mono text-xs uppercase tracking-[0.14em] text-[var(--color-text-muted)] hover:text-white transition-colors"
+              className="min-h-[44px] inline-flex items-center font-mono text-xs uppercase tracking-[0.14em] text-[var(--color-text-muted)] hover:text-white transition-colors"
             >
               ← Back to Journal
             </Link>
@@ -131,7 +131,7 @@ export default async function JournalArticlePage({ params }: JournalSlugProps) {
             <TechnicalLabel className="mb-3">
               {`${meta.frontmatter.category} · ${meta.frontmatter.date} · ${meta.readingTimeMinutes} MIN READ`}
             </TechnicalLabel>
-            <h1 className="font-display text-4xl sm:text-5xl font-bold text-white mb-4">
+            <h1 className="font-display text-3xl sm:text-5xl font-bold text-white mb-4 leading-[1.12]">
               {meta.frontmatter.title}
             </h1>
             <p className="font-sans text-[17px] leading-relaxed text-[var(--color-text-secondary)] mb-10 pb-8 border-b border-[var(--color-border-subtle)]">

@@ -65,10 +65,10 @@ export function JournalFoundation({ posts }: JournalFoundationProps) {
                   {post.frontmatter.description}
                 </p>
               </div>
-              <div className="pt-4 border-t border-[var(--color-border-subtle)] flex items-center justify-between">
+              <div className="pt-2 border-t border-[var(--color-border-subtle)] flex items-center justify-between">
                 <Link
                   href={`/journal/${post.slug}`}
-                  className="font-mono text-xs uppercase tracking-[0.12em] text-white hover:underline underline-offset-4"
+                  className="min-h-[44px] inline-flex items-center font-mono text-xs uppercase tracking-[0.12em] text-white hover:underline underline-offset-4"
                 >
                   Read Entry →
                 </Link>

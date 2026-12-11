@@ -17,11 +17,11 @@ export default async function JournalPage() {
 
   return (
     <PageShell>
-      <section className="pt-36 pb-24">
+      <section className="pt-24 pb-16 sm:pt-36 sm:pb-24">
         <PageContainer>
-          <div className="max-w-2xl mb-12">
+          <div className="max-w-2xl mb-10 sm:mb-12">
             <TechnicalLabel className="mb-4">{"// JOURNAL"}</TechnicalLabel>
-            <h1 className="font-display text-4xl sm:text-5xl font-bold text-white mb-4">
+            <h1 className="font-display text-3xl sm:text-5xl font-bold text-white mb-4 leading-[1.12]">
               Writing &amp; Engineering Notes.
             </h1>
             <p className="font-sans text-[17px] leading-relaxed text-[var(--color-text-secondary)]">

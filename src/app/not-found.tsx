@@ -6,11 +6,11 @@ import { TechnicalLabel } from '@/components/ui/TechnicalLabel';
 export default function NotFound() {
   return (
     <PageShell>
-      <section className="pt-40 pb-24">
+      <section className="pt-28 pb-16 sm:pt-40 sm:pb-24">
         <PageContainer>
           <div className="max-w-xl">
             <TechnicalLabel className="mb-4">404 // ROUTE NOT FOUND</TechnicalLabel>
-            <h1 className="font-display text-4xl sm:text-5xl font-bold text-white mb-4">
+            <h1 className="font-display text-3xl sm:text-5xl font-bold text-white mb-4 leading-[1.12]">
               Signal lost.
             </h1>
             <p className="font-sans text-[16px] leading-relaxed text-[var(--color-text-secondary)] mb-8">

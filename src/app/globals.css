@@ -14,6 +14,7 @@
 html {
   scroll-behavior: smooth;
   background-color: var(--color-bg);
+  overflow-x: clip;
 }
 
 body {
@@ -44,7 +45,13 @@ section[id] {
 
 @media (max-width: 768px) {
   section {
-    padding: 80px 0;
+    padding: 64px 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 0 20px;
   }
 }
 
@@ -67,6 +74,9 @@ textarea:focus-visible {
   top: -100px;
   left: 24px;
   z-index: 2000;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
   padding: 10px 18px;
   background-color: var(--color-white);
   color: var(--color-bg);
@@ -167,11 +177,11 @@ textarea:focus-visible {
 }
 
 .notch-nav.open {
-  --notch-glass-bg: rgba(12, 12, 12, 0.78);
+  --notch-glass-bg: rgba(10, 10, 10, 0.92);
   --notch-blur: 24px;
   --notch-border: rgba(255, 255, 255, 0.17);
   --notch-highlight: rgba(255, 255, 255, 0.08);
-  --notch-shadow: 0 24px 64px rgba(0, 0, 0, 0.7), 0 8px 24px rgba(0, 0, 0, 0.46);
+  --notch-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), 0 8px 24px rgba(0, 0, 0, 0.48);
 }
 
 .notch-ear {
@@ -559,6 +569,33 @@ textarea:focus-visible {
   border-radius: 2px;
 }
 
+@media (max-width: 768px), (pointer: coarse) {
+  .notch-nav {
+    min-height: calc(44px + env(safe-area-inset-top, 0px));
+  }
+
+  .notch-top-bar {
+    min-height: calc(44px + env(safe-area-inset-top, 0px));
+  }
+
+  .notch-trigger {
+    min-height: 44px;
+    height: 44px;
+  }
+
+  .notch-link {
+    min-height: 44px;
+    padding: 8px;
+  }
+
+  .notch-connect-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 6px;
+  }
+}
+
 @media (max-width: 520px) {
   .notch-content {
     padding: 16px 20px 18px;
@@ -574,12 +611,12 @@ textarea:focus-visible {
   }
 
   .notch-link {
-    min-height: 40px;
+    min-height: 44px;
     font-size: 13.5px;
   }
 
   .notch-connect-links {
-    gap: 12px;
+    gap: 6px 10px;
   }
 }
 
@@ -665,9 +702,9 @@ textarea:focus-visible {
 
 .hero-name {
   font-family: var(--font-display);
-  font-size: clamp(38px, 8vw, 96px);
+  font-size: clamp(33px, 9.6vw, 96px);
   font-weight: 700;
-  line-height: 1.02;
+  line-height: 1.04;
   color: #ffffff;
   letter-spacing: -0.02em;
   margin-bottom: 16px;
@@ -699,7 +736,8 @@ textarea:focus-visible {
 
 .hero-role {
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: clamp(11px, 3vw, 14px);
+  line-height: 1.5;
   color: var(--color-text-muted);
   margin-bottom: 16px;
   letter-spacing: 0.12em;
@@ -844,6 +882,12 @@ textarea:focus-visible {
   mix-blend-mode: screen;
   opacity: 0.45;
   filter: contrast(1.5) brightness(1.35) blur(5px);
+}
+
+@media (hover: none), (pointer: coarse) {
+  #hero-glow {
+    display: none;
+  }
 }
 
 @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
@@ -1000,7 +1044,9 @@ textarea:focus-visible {
 
 .about-portrait-wrapper {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
   width: 100%;
 }
 
@@ -1008,7 +1054,8 @@ textarea:focus-visible {
   width: 100%;
   max-width: 320px;
   aspect-ratio: 4/5;
-  border: 1px dashed var(--color-border);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
   border-radius: 4px;
   display: flex;
   flex-direction: column;
@@ -1016,6 +1063,17 @@ textarea:focus-visible {
   justify-content: center;
   position: relative;
   transition: border-color 0.3s ease, background-color 0.3s ease;
+}
+
+.about-portrait-box--placeholder {
+  border-style: dashed;
+  background-color: transparent;
+}
+
+@media (max-width: 768px) {
+  .about-portrait-box {
+    max-width: 280px;
+  }
 }
 
 .about-portrait-box:hover {
@@ -1032,9 +1090,25 @@ textarea:focus-visible {
 }
 
 @media (max-width: 768px) {
+  .scroll-indicator {
+    bottom: 20px;
+  }
+
+  .scroll-line {
+    height: 28px;
+    opacity: 0.55;
+  }
+
+  .hero {
+    padding: 96px 0 80px;
+  }
   .about-grid {
     grid-template-columns: 1fr;
-    gap: 48px;
+    gap: 36px;
+  }
+  .about-portrait-box--placeholder {
+    aspect-ratio: 3 / 2;
+    max-width: 100%;
   }
   .about-stats {
     flex-wrap: wrap;
@@ -1047,10 +1121,29 @@ textarea:focus-visible {
     flex: 1 1 40%;
   }
   .hero-circuit-stage {
-    width: 320px;
+    width: clamp(220px, 68vw, 340px);
+    -webkit-mask-image:
+      linear-gradient(to top left, rgba(0, 0, 0, 0.9) 25%, rgba(0, 0, 0, 0) 84%),
+      linear-gradient(to left, rgba(0, 0, 0, 0.85) 35%, transparent 100%);
+    mask-image:
+      linear-gradient(to top left, rgba(0, 0, 0, 0.9) 25%, rgba(0, 0, 0, 0) 84%),
+      linear-gradient(to left, rgba(0, 0, 0, 0.85) 35%, transparent 100%);
   }
   #hero-circuit.hero-circuit-base {
-    opacity: 0.35;
+    opacity: 0.24;
+  }
+}
+
+@media (max-height: 540px) and (max-width: 900px) {
+  .hero {
+    min-height: auto;
+    padding: 80px 0 48px;
+  }
+  .scroll-indicator {
+    display: none;
+  }
+  .hero-circuit-stage {
+    width: 210px;
   }
 }
 
@@ -1072,15 +1165,15 @@ textarea:focus-visible {
 
 @media (max-width: 768px) {
   #about:has(+ .tech-carousel-section) {
-    padding-bottom: 40px;
+    padding-bottom: 36px;
   }
 
   .tech-carousel-section {
-    padding: 16px 0;
+    padding: 14px 0;
   }
 
   .tech-carousel-section + #skills {
-    padding-top: 40px;
+    padding-top: 36px;
   }
 }
 
@@ -1226,8 +1319,8 @@ textarea:focus-visible {
 
 @media (max-width: 640px) {
   .tech-carousel-viewport {
-    --tech-gap: 44px;
-    --tech-logo-height: 32px;
+    --tech-gap: 36px;
+    --tech-logo-height: 30px;
     -webkit-mask-image: linear-gradient(
       to right,
       transparent 0%,
@@ -1245,15 +1338,15 @@ textarea:focus-visible {
   }
 
   .tech-item-name {
-    font-size: 14px;
+    font-size: 13.5px;
   }
 
   .tech-carousel-viewport[data-static="true"] {
-    padding: 8px 16px;
+    padding: 8px 20px;
   }
 
   .tech-carousel-viewport[data-static="true"] .tech-marquee-group {
-    gap: 24px 32px;
+    gap: 20px 28px;
   }
 }
 
@@ -1434,21 +1527,21 @@ textarea:focus-visible {
 
 @media (max-width: 768px) {
   .trajectory-section {
-    padding: 80px 0;
+    padding: 64px 0;
   }
 
   .trajectory-header {
     flex-direction: column;
     align-items: flex-start;
-    gap: 24px;
-    margin-bottom: 32px;
+    gap: 20px;
+    margin-bottom: 28px;
   }
 
   .trajectory-tabs {
     width: 100%;
     overflow-x: auto;
-    padding-bottom: 8px;
-    gap: 20px;
+    padding-bottom: 4px;
+    gap: 18px;
     scrollbar-width: none;
   }
 
@@ -1458,11 +1551,22 @@ textarea:focus-visible {
 
   .trajectory-grid {
     grid-template-columns: 1fr;
-    gap: 32px;
+    gap: 28px;
   }
 
   .trajectory-card {
-    padding-top: 24px;
+    padding-top: 22px;
+  }
+}
+
+@media (max-width: 400px) {
+  .trajectory-tabs {
+    gap: 14px;
+  }
+
+  .trajectory-tab {
+    font-size: 10.5px;
+    letter-spacing: 0.11em;
   }
 }
 
@@ -1589,6 +1693,14 @@ textarea:focus-visible {
   white-space: nowrap;
 }
 
+@media (max-width: 640px) {
+  .world-intro-meta {
+    white-space: normal;
+    line-height: 1.5;
+    max-width: 100%;
+  }
+}
+
 .projects-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1607,13 +1719,16 @@ textarea:focus-visible {
   display: flex;
   flex-direction: column;
   height: 100%;
+  min-width: 0;
   transition: border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1),
     transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.project-card:hover {
-  border-color: #3a3a3a;
-  transform: translateY(-4px);
+@media (hover: hover) and (pointer: fine) {
+  .project-card:hover {
+    border-color: #3a3a3a;
+    transform: translateY(-4px);
+  }
 }
 
 .project-visual {
@@ -1823,6 +1938,10 @@ textarea:focus-visible {
   margin-bottom: 8px;
 }
 
+.project-spec-item {
+  min-width: 0;
+}
+
 .project-spec-label {
   display: block;
   font-family: var(--font-mono);
@@ -1955,14 +2074,18 @@ textarea:focus-visible {
 
 .contact-email-link {
   font-family: var(--font-display);
-  font-size: clamp(24px, 4vw, 48px);
+  font-size: clamp(19px, 5.2vw, 48px);
   font-weight: 500;
   color: var(--color-white);
   position: relative;
   padding: 8px 0;
-  margin: 16px 0;
-  display: inline-block;
-  word-break: break-all;
+  margin: 12px 0;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .contact-email-link::after {
@@ -2069,11 +2192,49 @@ textarea:focus-visible {
 @media (max-width: 768px) {
   .projects-grid {
     grid-template-columns: 1fr;
-    gap: 24px;
+    gap: 20px;
+  }
+
+  .projects-grid .project-visual-canvas,
+  .projects-grid--compact .project-visual-canvas {
+    height: 168px;
+    padding: 8px 10px;
   }
 
   .project-card-body {
-    padding: 20px;
+    padding: 18px;
+  }
+
+  .project-icon-link {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .project-action-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .world-toggle-option {
+    min-height: 44px;
+  }
+
+  .contact-social-link {
+    min-height: 44px;
+    padding: 0 8px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .footer-route-link {
+    min-height: 44px;
+    padding: 0 6px;
+    display: inline-flex;
+    align-items: center;
   }
 
   .showcase-footer {
@@ -2085,33 +2246,46 @@ textarea:focus-visible {
 @media (max-width: 600px) {
   .footer-content {
     flex-direction: column;
-    gap: 12px;
+    gap: 8px;
     text-align: center;
+  }
+
+  .footer-links {
+    justify-content: center;
+    gap: 4px 12px;
+  }
+
+  .contact-socials {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 8px;
   }
 }
 
-@media (max-width: 480px) {
-  .container {
-    padding: 0 16px;
-  }
-
+@media (max-width: 520px) {
   .hero-ctas {
     flex-direction: column;
     align-items: stretch;
     width: 100%;
-    gap: 16px;
+    gap: 12px;
   }
 
   .hero-ctas .cta-link-text {
     text-align: center;
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background-color: rgba(8, 8, 8, 0.78);
     padding: 12px 24px;
+    min-height: 48px;
     width: 100%;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .hero-ctas .cta-btn-outline {
     width: 100%;
+    min-height: 48px;
+    background-color: rgba(8, 8, 8, 0.78);
   }
 
   .world-toggle-host,
@@ -2121,7 +2295,7 @@ textarea:focus-visible {
   }
 
   .world-toggle-option {
-    padding: 11px 14px;
+    padding: 11px 12px;
     font-size: 11px;
     letter-spacing: 0.12em;
   }
@@ -2133,6 +2307,7 @@ textarea:focus-visible {
 
   .showcase-lab-link {
     width: 100%;
+    min-height: 48px;
     justify-content: center;
   }
 }

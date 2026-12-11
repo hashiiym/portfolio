@@ -52,22 +52,22 @@ export default async function SoftwareCaseStudyPage({
 
   return (
     <PageShell>
-      <section className="pt-36 pb-24">
+      <section className="pt-24 pb-16 sm:pt-36 sm:pb-24">
         <PageContainer>
-          <div className="mb-8">
+          <div className="mb-6 sm:mb-8">
             <Link
               href="/software"
-              className="font-mono text-xs uppercase tracking-[0.14em] text-[var(--color-text-muted)] hover:text-white transition-colors"
+              className="min-h-[44px] inline-flex items-center font-mono text-xs uppercase tracking-[0.14em] text-[var(--color-text-muted)] hover:text-white transition-colors"
             >
               ← Back to Software Studio
             </Link>
           </div>
 
-          <div className="max-w-3xl mb-12">
+          <div className="max-w-3xl mb-10 sm:mb-12">
             <TechnicalLabel className="mb-4">
               {project.schematicCode}
             </TechnicalLabel>
-            <h1 className="font-display text-4xl sm:text-5xl font-bold text-white mb-4">
+            <h1 className="font-display text-3xl sm:text-5xl font-bold text-white mb-4 leading-[1.12]">
               {project.title}
             </h1>
             <p className="font-sans text-[17px] leading-relaxed text-[var(--color-text-secondary)] mb-6">
@@ -94,7 +94,7 @@ export default async function SoftwareCaseStudyPage({
                 {project.schematicCode}
               </span>
             </div>
-            <div className="p-6">
+            <div className="p-3.5 sm:p-6">
               <ProjectCoverVisual project={project} detail />
             </div>
           </div>

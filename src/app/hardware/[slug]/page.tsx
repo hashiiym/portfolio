@@ -53,22 +53,22 @@ export default async function HardwareCaseStudyPage({
 
   return (
     <PageShell>
-      <section className="pt-36 pb-24">
+      <section className="pt-24 pb-16 sm:pt-36 sm:pb-24">
         <PageContainer>
-          <div className="mb-8">
+          <div className="mb-6 sm:mb-8">
             <Link
               href="/hardware"
-              className="font-mono text-xs uppercase tracking-[0.14em] text-[var(--color-text-muted)] hover:text-white transition-colors"
+              className="min-h-[44px] inline-flex items-center font-mono text-xs uppercase tracking-[0.14em] text-[var(--color-text-muted)] hover:text-white transition-colors"
             >
               ← Back to Hardware Lab
             </Link>
           </div>
 
-          <div className="max-w-3xl mb-12">
+          <div className="max-w-3xl mb-10 sm:mb-12">
             <TechnicalLabel className="mb-4">
               {project.schematicCode}
             </TechnicalLabel>
-            <h1 className="font-display text-4xl sm:text-5xl font-bold text-white mb-4">
+            <h1 className="font-display text-3xl sm:text-5xl font-bold text-white mb-4 leading-[1.12]">
               {project.title}
             </h1>
             <p className="font-sans text-[17px] leading-relaxed text-[var(--color-text-secondary)] mb-6">
@@ -81,10 +81,10 @@ export default async function HardwareCaseStudyPage({
             </div>
           </div>
 
-          <div className="rounded border border-[var(--color-border-subtle)] bg-[#0b0b0b] p-6 mb-10 project-visual--blueprint">
-            <div className="flex items-center justify-between mb-4 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--color-text-muted)]">
-              <span>{project.coverImage ? 'Project cover' : 'Project visual'}</span>
-              <span>{project.previewRoute}</span>
+          <div className="rounded border border-[var(--color-border-subtle)] bg-[#0b0b0b] p-3.5 sm:p-6 mb-8 sm:mb-10 project-visual--blueprint">
+            <div className="flex items-center justify-between gap-3 mb-3 sm:mb-4 font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.12em] text-[var(--color-text-muted)]">
+              <span className="shrink-0">{project.coverImage ? 'Project cover' : 'Project visual'}</span>
+              <span className="truncate">{project.previewRoute}</span>
             </div>
             <ProjectCoverVisual project={project} detail />
           </div>

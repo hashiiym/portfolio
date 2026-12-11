@@ -5,7 +5,7 @@ import { PageShell } from '@/components/layout/PageShell';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { TechnicalLabel } from '@/components/ui/TechnicalLabel';
 import { Badge } from '@/components/ui/Badge';
-import { ProjectVisual } from '@/components/projects/ProjectVisual';
+import { ProjectCoverVisual } from '@/components/projects/ProjectCoverVisual';
 import {
   getPublicProjectBySlug,
   getPublicProjectsByWorld,
@@ -83,10 +83,10 @@ export default async function HardwareCaseStudyPage({
 
           <div className="rounded border border-[var(--color-border-subtle)] bg-[#0b0b0b] p-6 mb-10 project-visual--blueprint">
             <div className="flex items-center justify-between mb-4 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--color-text-muted)]">
-              <span>Conceptual System Diagram</span>
+              <span>{project.coverImage ? 'Project cover' : 'Project visual'}</span>
               <span>{project.previewRoute}</span>
             </div>
-            <ProjectVisual kind={project.visualKind} />
+            <ProjectCoverVisual project={project} detail />
           </div>
 
           {project.specs.length > 0 ? (

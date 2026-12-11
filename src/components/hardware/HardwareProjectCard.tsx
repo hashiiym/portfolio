@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { motion, useReducedMotion } from 'motion/react';
 import type { ProjectItem } from '@/types/project';
 import { MOTION_EASE } from '@/lib/motion';
-import { ProjectVisual } from '@/components/projects/ProjectVisual';
+import { ProjectCoverVisual } from '@/components/projects/ProjectCoverVisual';
 
 interface HardwareProjectCardProps {
   project: ProjectItem;
@@ -34,7 +34,7 @@ export function HardwareProjectCard({
           <span>{project.previewRoute}</span>
         </div>
         <div className="project-visual-canvas">
-          <ProjectVisual kind={project.visualKind} />
+          <ProjectCoverVisual project={project} />
         </div>
       </div>
 

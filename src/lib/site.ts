@@ -146,6 +146,7 @@ export const DEFAULT_PROFILE: ProfileData = {
     { value: '3+', label: 'Years Exploring' },
     { value: '∞', label: 'Problems to Solve' },
   ],
+  portraitUrl: '/images/portrait.jpg',
   socials: {
     github: SITE_CONFIG.socials.github,
     linkedin: SITE_CONFIG.socials.linkedin,

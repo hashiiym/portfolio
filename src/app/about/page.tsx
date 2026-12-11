@@ -25,11 +25,11 @@ export default async function AboutPage() {
 
   return (
     <PageShell>
-      <section className="pt-36 pb-24">
+      <section className="pt-24 pb-16 sm:pt-36 sm:pb-24">
         <PageContainer>
-          <div className="max-w-3xl mb-14">
+          <div className="max-w-3xl mb-12 sm:mb-14">
             <TechnicalLabel className="mb-4">{"// ABOUT"}</TechnicalLabel>
-            <h1 className="font-display text-4xl sm:text-5xl font-bold text-white mb-6">
+            <h1 className="font-display text-3xl sm:text-5xl font-bold text-white mb-6 leading-[1.12]">
               {profile.aboutHeading}
             </h1>
             <div className="space-y-5 font-sans text-[17px] leading-[1.75] text-[#cccccc]">

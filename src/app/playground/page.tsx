@@ -18,11 +18,11 @@ export default async function PlaygroundPage() {
 
   return (
     <PageShell>
-      <section className="pt-36 pb-24">
+      <section className="pt-24 pb-16 sm:pt-36 sm:pb-24">
         <PageContainer>
-          <div className="max-w-2xl mb-12">
+          <div className="max-w-2xl mb-10 sm:mb-12">
             <TechnicalLabel className="mb-4">{"// PLAYGROUND"}</TechnicalLabel>
-            <h1 className="font-display text-4xl sm:text-5xl font-bold text-white mb-4">
+            <h1 className="font-display text-3xl sm:text-5xl font-bold text-white mb-4 leading-[1.12]">
               Experimental Lab.
             </h1>
             <p className="font-sans text-[17px] leading-relaxed text-[var(--color-text-secondary)]">
@@ -64,13 +64,13 @@ export default async function PlaygroundPage() {
                       </div>
                     ) : null}
                   </div>
-                  <div className="pt-4 border-t border-[var(--color-border-subtle)] flex items-center gap-4">
+                  <div className="pt-3 border-t border-[var(--color-border-subtle)] flex flex-wrap items-center gap-4">
                     {item.demoUrl ? (
                       <a
                         href={item.demoUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-mono text-xs uppercase tracking-[0.12em] text-white hover:underline underline-offset-4"
+                        className="min-h-[44px] inline-flex items-center font-mono text-xs uppercase tracking-[0.12em] text-white hover:underline underline-offset-4"
                       >
                         Launch Demo ↗
                       </a>
@@ -80,7 +80,7 @@ export default async function PlaygroundPage() {
                         href={item.sourceUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-mono text-xs text-[var(--color-text-muted)] hover:text-white transition-colors"
+                        className="min-h-[44px] inline-flex items-center font-mono text-xs text-[var(--color-text-muted)] hover:text-white transition-colors"
                       >
                         Source ↗
                       </a>

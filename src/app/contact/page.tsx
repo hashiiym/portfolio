@@ -15,7 +15,7 @@ export default async function ContactPage() {
 
   return (
     <PageShell>
-      <div className="pt-16">
+      <div className="pt-10 sm:pt-16">
         <ContactSection profile={profile} />
       </div>
     </PageShell>

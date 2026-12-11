@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { SectionHeader } from '@/components/ui/SectionHeader';
@@ -10,6 +11,9 @@ interface AboutSectionProps {
 }
 
 export function AboutSection({ profile = DEFAULT_PROFILE }: AboutSectionProps) {
+  const portraitSrc = profile.portraitUrl || DEFAULT_PROFILE.portraitUrl;
+  const isLocalPortrait = Boolean(portraitSrc?.startsWith('/'));
+
   return (
     <section id="about">
       <PageContainer>
@@ -44,27 +48,39 @@ export function AboutSection({ profile = DEFAULT_PROFILE }: AboutSectionProps) {
           </div>
 
           <Reveal className="about-portrait-wrapper" delay={0.1}>
-            <div className="about-portrait-box overflow-hidden">
-              {profile.portraitUrl ? (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  src={profile.portraitUrl}
-                  alt={profile.name}
-                  className="h-full w-full object-cover grayscale"
-                  loading="lazy"
-                />
+            <div
+              className={`about-portrait-box overflow-hidden ${
+                portraitSrc ? '' : 'about-portrait-box--placeholder'
+              }`}
+            >
+              {portraitSrc ? (
+                isLocalPortrait ? (
+                  <Image
+                    src={portraitSrc}
+                    alt={profile.name}
+                    fill
+                    sizes="(max-width: 768px) 280px, 320px"
+                    className="object-cover object-top grayscale"
+                  />
+                ) : (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={portraitSrc}
+                    alt={profile.name}
+                    className="h-full w-full object-cover object-top grayscale"
+                    loading="lazy"
+                  />
+                )
               ) : (
-                <>
-                  <span className="about-portrait-label">[ Portrait ]</span>
-                  <Link
-                    href="/about"
-                    className="mt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--color-text-muted)] hover:text-white transition-colors"
-                  >
-                    Read Philosophy →
-                  </Link>
-                </>
+                <span className="about-portrait-label">[ Portrait ]</span>
               )}
             </div>
+            <Link
+              href="/about"
+              className="min-h-[44px] px-3 inline-flex items-center font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--color-text-muted)] hover:text-white transition-colors"
+            >
+              Read Philosophy →
+            </Link>
           </Reveal>
         </div>
       </PageContainer>

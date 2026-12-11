@@ -27,11 +27,11 @@ export default async function NowPage() {
 
   return (
     <PageShell>
-      <section className="pt-36 pb-24">
+      <section className="pt-24 pb-16 sm:pt-36 sm:pb-24">
         <PageContainer>
-          <div className="max-w-2xl mb-14">
+          <div className="max-w-2xl mb-10 sm:mb-14">
             <TechnicalLabel className="mb-4">{"// NOW"}</TechnicalLabel>
-            <h1 className="font-display text-4xl sm:text-5xl font-bold text-white mb-4">
+            <h1 className="font-display text-3xl sm:text-5xl font-bold text-white mb-4 leading-[1.12]">
               Current Focus.
             </h1>
             <p className="font-sans text-[17px] leading-relaxed text-[var(--color-text-secondary)]">
@@ -64,7 +64,7 @@ export default async function NowPage() {
                       href={item.linkUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-mono text-xs uppercase tracking-[0.12em] text-white hover:underline underline-offset-4"
+                      className="min-h-[44px] inline-flex items-center self-start font-mono text-xs uppercase tracking-[0.12em] text-white hover:underline underline-offset-4"
                     >
                       Explore ↗
                     </a>

@@ -205,7 +205,10 @@ function mapProfileRow(row: UnknownRow | null): ProfileData {
       asString(row.about_heading) ?? DEFAULT_PROFILE.aboutHeading,
     bioParagraphs,
     stats: mappedStats.length > 0 ? mappedStats : DEFAULT_PROFILE.stats,
-    portraitUrl: publicMediaUrl(row.portrait_media) ?? sanitizePublicUrl(asString(row.portrait_url)),
+    portraitUrl:
+      publicMediaUrl(row.portrait_media) ??
+      sanitizePublicUrl(asString(row.portrait_url)) ??
+      DEFAULT_PROFILE.portraitUrl,
     cvUrl: publicMediaUrl(row.cv_media) ?? sanitizePublicUrl(asString(row.cv_url)),
     socials: {
       github: social(['github'], row.github_url, DEFAULT_PROFILE.socials.github),

@@ -27,17 +27,20 @@ export function HeroSection({
   const [scrolledPast, setScrolledPast] = useState(false);
 
   useEffect(() => {
+    const canParallax =
+      enableParallax &&
+      !prefersReducedMotion &&
+      typeof window !== 'undefined' &&
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
     const handleScroll = () => {
       const y = window.scrollY;
       setScrolledPast(y > 50);
 
-      if (
-        enableParallax &&
-        !prefersReducedMotion &&
-        circuitStageRef.current &&
-        y < window.innerHeight
-      ) {
+      if (canParallax && circuitStageRef.current && y < window.innerHeight) {
         circuitStageRef.current.style.transform = `translateY(${y * 0.3}px)`;
+      } else if (!canParallax && circuitStageRef.current) {
+        circuitStageRef.current.style.transform = '';
       }
     };
 

@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { JetBrains_Mono, Outfit, Playfair_Display } from 'next/font/google';
 import { MotionProvider } from '@/components/animations/MotionProvider';
@@ -31,6 +31,14 @@ const isProductionDeploy =
   !process.env.VERCEL_ENV || process.env.VERCEL_ENV === 'production';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || SITE_CONFIG.url;
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#080808',
+  colorScheme: 'dark',
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   const profile = await getPublicProfile();

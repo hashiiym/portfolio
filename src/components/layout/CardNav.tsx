@@ -190,6 +190,7 @@ export function CardNav() {
   const [panelSize, setPanelSize] = useState({
     width: DEFAULT_EXPANDED_WIDTH,
     height: DEFAULT_EXPANDED_HEIGHT,
+    collapsedHeight: COLLAPSED_HEIGHT,
   });
 
   const navRef = useRef<HTMLElement>(null);
@@ -203,15 +204,16 @@ export function CardNav() {
     const vh = window.innerHeight;
     const width =
       vw <= 640
-        ? Math.max(264, vw - 28)
+        ? Math.max(264, vw - 32)
         : Math.min(DEFAULT_EXPANDED_WIDTH, vw - 48);
 
-    const topBarHeight = topBarRef.current?.offsetHeight ?? 44;
+    const topBarHeight = topBarRef.current?.offsetHeight ?? COLLAPSED_HEIGHT;
+    const collapsedHeight = Math.max(COLLAPSED_HEIGHT, topBarHeight);
     const contentScrollHeight = contentRef.current?.scrollHeight ?? 300;
-    const maxAllowedHeight = Math.max(220, vh - 20);
-    const height = Math.min(topBarHeight + contentScrollHeight, maxAllowedHeight);
+    const maxAllowedHeight = Math.max(200, vh - 16);
+    const height = Math.min(collapsedHeight + contentScrollHeight, maxAllowedHeight);
 
-    return { width, height };
+    return { width, height, collapsedHeight };
   }, []);
 
   const setMenuOpen = useCallback(
@@ -355,8 +357,8 @@ export function CardNav() {
   const targetHeight = isExpanded
     ? panelSize.height
     : isHovered && !prefersReducedMotion
-      ? HOVERED_HEIGHT
-      : COLLAPSED_HEIGHT;
+      ? Math.max(HOVERED_HEIGHT, panelSize.collapsedHeight + 3)
+      : panelSize.collapsedHeight;
 
   const activeTransition = prefersReducedMotion
     ? { duration: 0.01 }

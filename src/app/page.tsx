@@ -1,6 +1,7 @@
 import { PageShell } from '@/components/layout/PageShell';
 import { HeroSection } from '@/components/home/HeroSection';
 import { AboutSection } from '@/components/home/AboutSection';
+import { TechnologyCarousel } from '@/components/home/TechnologyCarousel';
 import { SkillsSection } from '@/components/home/SkillsSection';
 import { TrajectorySection } from '@/components/home/TrajectorySection';
 import { ProjectsSection } from '@/components/home/ProjectsSection';
@@ -29,6 +30,10 @@ export default async function HomePage() {
       {sectionVisibility.hero ? (
         <HeroSection
           profile={profile}
+          enableAnimations={
+            animationPreferences.enableAnimations &&
+            !animationPreferences.reducedMotion
+          }
           enableGlow={
             animationPreferences.enableAnimations &&
             animationPreferences.enableHeroGlow
@@ -41,6 +46,14 @@ export default async function HomePage() {
       ) : null}
 
       {sectionVisibility.about ? <AboutSection profile={profile} /> : null}
+
+      <TechnologyCarousel
+        skills={skills}
+        enableAnimations={
+          animationPreferences.enableAnimations &&
+          !animationPreferences.reducedMotion
+        }
+      />
 
       {sectionVisibility.skills ? <SkillsSection skills={skills} /> : null}
 

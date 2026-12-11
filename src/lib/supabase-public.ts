@@ -35,7 +35,7 @@ import type {
 
 type UnknownRow = Record<string, unknown>;
 
-const DEFAULT_REVALIDATE_SECONDS = 3600;
+const DEFAULT_REVALIDATE_SECONDS = 60;
 
 function getPublicSupabaseConfig(): { url: string; anonKey: string } | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
@@ -158,6 +158,12 @@ function extractHeadingsFromMarkdown(markdown: string): JournalHeading[] {
   return headings;
 }
 
+function publicMediaUrl(value: unknown): string | undefined {
+  const media = asRecord(value);
+  if (!media || media.visibility !== 'public' || media.bucket !== 'portfolio-public') return undefined;
+  return sanitizePublicUrl(asString(media.public_url));
+}
+
 function mapProfileRow(row: UnknownRow | null): ProfileData {
   if (!row || !isRowPubliclyVisible(row)) return DEFAULT_PROFILE;
 
@@ -181,31 +187,30 @@ function mapProfileRow(row: UnknownRow | null): ProfileData {
     })
     .filter((entry): entry is ProfileStat => entry !== null);
 
+  const socials = Array.isArray(row.social_links) ? row.social_links.map(asRecord) : null;
+  const social = (labels: string[], legacy: unknown, fallback?: string) =>
+    socials ? sanitizePublicUrl(asString(socials.find(link => labels.includes(asString(link?.label)?.toLowerCase() ?? ''))?.url))
+      : sanitizePublicUrl(asString(legacy)) ?? fallback;
+
   return {
     slug: asString(row.slug) ?? DEFAULT_PROFILE.slug,
-    name: asString(row.name ?? row.full_name) ?? DEFAULT_PROFILE.name,
+    name: asString(row.display_name ?? row.name ?? row.full_name) ?? DEFAULT_PROFILE.name,
     role: asString(row.role ?? row.headline) ?? DEFAULT_PROFILE.role,
-    tagline: asString(row.tagline) ?? DEFAULT_PROFILE.tagline,
+    tagline: asString(row.hero_tagline ?? row.tagline) ?? DEFAULT_PROFILE.tagline,
     availability:
-      asString(row.availability ?? row.availability_text) ??
+      row.is_available === false ? 'Unavailable for work' : asString(row.availability_label ?? row.availability ?? row.availability_text) ??
       DEFAULT_PROFILE.availability,
     email: asString(row.email) ?? DEFAULT_PROFILE.email,
     aboutHeading:
       asString(row.about_heading) ?? DEFAULT_PROFILE.aboutHeading,
     bioParagraphs,
     stats: mappedStats.length > 0 ? mappedStats : DEFAULT_PROFILE.stats,
-    portraitUrl: sanitizePublicUrl(asString(row.portrait_url)),
-    cvUrl: sanitizePublicUrl(asString(row.cv_url)),
+    portraitUrl: publicMediaUrl(row.portrait_media) ?? sanitizePublicUrl(asString(row.portrait_url)),
+    cvUrl: publicMediaUrl(row.cv_media) ?? sanitizePublicUrl(asString(row.cv_url)),
     socials: {
-      github:
-        sanitizePublicUrl(asString(row.github_url)) ??
-        DEFAULT_PROFILE.socials.github,
-      linkedin:
-        sanitizePublicUrl(asString(row.linkedin_url)) ??
-        DEFAULT_PROFILE.socials.linkedin,
-      x:
-        sanitizePublicUrl(asString(row.x_url ?? row.twitter_url)) ??
-        DEFAULT_PROFILE.socials.x,
+      github: social(['github'], row.github_url, DEFAULT_PROFILE.socials.github),
+      linkedin: social(['linkedin'], row.linkedin_url, DEFAULT_PROFILE.socials.linkedin),
+      x: social(['x', 'twitter', 'twitter/x', 'x / twitter'], row.x_url ?? row.twitter_url, DEFAULT_PROFILE.socials.x),
     },
     seoTitle: asString(row.seo_title) ?? DEFAULT_PROFILE.seoTitle,
     seoDescription:
@@ -371,6 +376,23 @@ function mapProjectRow(row: UnknownRow, index: number): ProjectItem | null {
     .sort((a, b) => a.displayOrder - b.displayOrder);
 
   const rawCaseStudy = asRecord(row.case_study);
+  const hardware = asRecord(row.hardware_specs);
+  const software = asRecord(row.software_specs);
+  const isManaged = Object.prototype.hasOwnProperty.call(row, 'tech_tags');
+
+  const derivedSpecs: ProjectSpec[] = [];
+  if (specs.length === 0) {
+    const platform = asString(hardware?.mcu_or_platform);
+    const power = asString(hardware?.power_profile);
+    const firmware = asString(hardware?.firmware_summary);
+    const target = asString(software?.deployment_target);
+    const stackDetails = asString(software?.tech_stack_details);
+    if (platform) derivedSpecs.push({ label: 'PLATFORM', value: platform });
+    if (power) derivedSpecs.push({ label: 'POWER', value: power });
+    if (firmware) derivedSpecs.push({ label: 'FIRMWARE', value: firmware });
+    if (target) derivedSpecs.push({ label: 'TARGET', value: target });
+    if (stackDetails) derivedSpecs.push({ label: 'STACK', value: stackDetails });
+  }
   const description =
     asString(row.description ?? row.summary) ??
     fallbackMatch?.description ??
@@ -387,10 +409,10 @@ function mapProjectRow(row: UnknownRow, index: number): ProjectItem | null {
     featured: asBoolean(row.featured, fallbackMatch?.featured ?? true),
     title,
     description,
-    tech: Array.isArray(row.tech_tags) ? asStringArray(row.tech_tags) : asStringArray(row.tech ?? row.tech_stack),
-    githubUrl: sanitizePublicUrl(asString(row.repo_url ?? row.github_url)),
-    liveUrl: sanitizePublicUrl(asString(row.demo_url ?? row.live_url)),
-    docsUrl: sanitizePublicUrl(asString(row.docs_url)) ?? fallbackMatch?.docsUrl,
+    tech: isManaged ? asStringArray(row.tech_tags) : asStringArray(row.tech ?? row.tech_stack),
+    githubUrl: sanitizePublicUrl(asString(isManaged ? row.repo_url : row.github_url)),
+    liveUrl: sanitizePublicUrl(asString(isManaged ? row.demo_url : row.live_url)),
+    docsUrl: sanitizePublicUrl(asString(row.docs_url)),
     detailsUrl: `/${world}/${slug}`,
     visualKind: resolveVisualKind(slug, world, asString(row.visual_kind)),
     schematicCode:
@@ -402,10 +424,14 @@ function mapProjectRow(row: UnknownRow, index: number): ProjectItem | null {
       fallbackMatch?.previewRoute ??
       `${slug}`,
     specs:
-      specs.length > 0 ? specs : fallbackMatch?.specs ?? [],
+      specs.length > 0
+        ? specs
+        : derivedSpecs.length > 0
+          ? derivedSpecs.slice(0, 3)
+          : fallbackMatch?.specs ?? [],
     caseStudy: {
       overview:
-        asString(rawCaseStudy?.overview ?? row.overview) ??
+        asString(row.description_markdown ?? rawCaseStudy?.overview ?? row.overview) ??
         fallbackMatch?.caseStudy.overview ??
         description,
       problemStatement:
@@ -416,7 +442,7 @@ function mapProjectRow(row: UnknownRow, index: number): ProjectItem | null {
         fallbackMatch?.caseStudy.solution,
       architectureSummary:
         asString(
-          rawCaseStudy?.architecture_summary ?? row.architecture_summary
+          hardware?.architecture_notes ?? software?.architecture_notes ?? rawCaseStudy?.architecture_summary ?? row.architecture_summary
         ) ?? fallbackMatch?.caseStudy.architectureSummary,
       hardwareComponents:
         components.length > 0
@@ -502,7 +528,7 @@ function mapArticleRow(row: UnknownRow): JournalPostDetail | null {
       category: categoryName,
       tags,
       published: true,
-      coverImage: sanitizePublicUrl(asString(row.cover_image ?? row.cover_url)),
+      coverImage: publicMediaUrl(row.cover_media) ?? sanitizePublicUrl(asString(row.cover_image ?? row.cover_url)),
       mediumUrl: sanitizePublicUrl(asString(row.medium_url)),
     },
     readingTimeMinutes: asNumber(
@@ -523,7 +549,7 @@ export const getPublicProfile = unstable_cache(
     try {
       const { data, error } = await supabase
         .from('profiles')
-        .select('*')
+        .select('*, portrait_media:media_assets!profiles_portrait_media_id_fkey(*), cv_media:media_assets!profiles_cv_media_id_fkey(*)')
         .eq('slug', 'primary')
         .maybeSingle();
 
@@ -577,7 +603,7 @@ export const getPublicSkills = unstable_cache(
         .order('category_order', { ascending: true })
         .order('display_order', { ascending: true });
 
-      if (error || !data || data.length === 0) return [...SKILL_GROUPS];
+      if (error || !data) return [...SKILL_GROUPS];
 
       const grouped = new Map<string, string[]>();
       for (const raw of data as UnknownRow[]) {
@@ -590,7 +616,6 @@ export const getPublicSkills = unstable_cache(
         grouped.set(category, list);
       }
 
-      if (grouped.size === 0) return [...SKILL_GROUPS];
       return Array.from(grouped.entries()).map(([title, items]) => ({
         title,
         items,
@@ -630,7 +655,7 @@ export const getPublicTrajectory = unstable_cache(
           if (!isRowPubliclyVisible(row)) continue;
           const title = asString(row.title);
           const organization = asString(row.organization ?? row.org);
-          const date = asString(row.date_range ?? row.date ?? row.period);
+          const date = asString(row.date_label ?? row.date_range ?? row.date ?? row.period);
           const rawCat = asString(row.category ?? row.kind)?.toLowerCase();
           const category: TrajectoryItem['category'] =
             rawCat === 'positions' || rawCat === 'position'
@@ -657,7 +682,7 @@ export const getPublicTrajectory = unstable_cache(
           const organization = asString(
             row.organization ?? row.issuer ?? row.org
           );
-          const date = asString(row.date_range ?? row.date ?? row.year);
+          const date = asString(row.date_label ?? row.date_range ?? row.date ?? row.year);
           if (!title || !organization || !date) continue;
           items.push({
             category: 'achievements',
@@ -669,7 +694,7 @@ export const getPublicTrajectory = unstable_cache(
         }
       }
 
-      return items.length > 0 ? items : [...TRAJECTORY_ITEMS];
+      return trajectoryRes.error || achievementsRes.error ? [...TRAJECTORY_ITEMS] : items;
     } catch {
       return [...TRAJECTORY_ITEMS];
     }
@@ -697,17 +722,15 @@ export const getPublicProjects = unstable_cache(
         .select(PROJECT_SELECT)
         .order('display_order', { ascending: true });
 
-      if (error || !data || data.length === 0) {
-        return [...PORTFOLIO_PROJECTS];
-      }
+      if (error || !data) throw new Error('Published project query failed');
 
       const mapped = (data as UnknownRow[])
         .map((row, index) => mapProjectRow(row, index))
         .filter((item): item is ProjectItem => item !== null);
 
-      return mapped.length > 0 ? mapped : [...PORTFOLIO_PROJECTS];
+      return mapped;
     } catch {
-      return [...PORTFOLIO_PROJECTS];
+      throw new Error('Unable to load published projects');
     }
   },
   ['supabase-public', 'projects', 'all'],
@@ -751,12 +774,13 @@ export async function getPublicProjectBySlug(
           .eq('slug', slug)
           .maybeSingle();
 
-        if (error || !data) return fallback;
+        if (error) throw new Error('Published project query failed');
+        if (!data) return null;
         const mapped = mapProjectRow(data as UnknownRow, 0);
-        if (!mapped || mapped.world !== world) return fallback;
+        if (!mapped || mapped.world !== world) return null;
         return mapped;
       } catch {
-        return fallback;
+        throw new Error('Unable to load published project');
       }
     },
     ['supabase-public', 'project', world, slug],
@@ -787,7 +811,7 @@ export const getPublicArticles = unstable_cache(
     try {
       const { data, error } = await supabase
         .from('articles')
-        .select('*, categories(*), article_tags(tags(*))')
+        .select('*, cover_media:media_assets!articles_cover_media_id_fkey(*), categories(*), article_tags(tags(*))')
         .order('published_at', { ascending: false });
 
       if (error || !data || data.length === 0) {
@@ -842,7 +866,7 @@ export async function getPublicArticleBySlug(
       try {
         const { data, error } = await supabase
           .from('articles')
-          .select('*, categories(*), article_tags(tags(*))')
+          .select('*, cover_media:media_assets!articles_cover_media_id_fkey(*), categories(*), article_tags(tags(*))')
           .eq('slug', slug)
           .maybeSingle();
 
@@ -884,7 +908,7 @@ export const getPublicNowUpdates = unstable_cache(
           return {
             id: asString(row.id) ?? `now-${idx}`,
             title,
-            category: asString(row.category) ?? 'Focus',
+            category: asString(row.focus_area ?? row.category) ?? 'Focus',
             summary,
             updatedAt: asString(row.updated_at ?? row.created_at)?.slice(0, 10),
             linkUrl: sanitizePublicUrl(asString(row.link_url ?? row.url)),
@@ -926,9 +950,9 @@ export const getPublicPlaygroundItems = unstable_cache(
             id: asString(row.id) ?? slug,
             slug,
             title,
-            category: asString(row.category) ?? 'Experiment',
+            category: asString(row.kind ?? row.category) ?? 'Experiment',
             description,
-            tags: asStringArray(row.tags),
+            tags: asStringArray(row.tech_tags ?? row.tags),
             demoUrl: sanitizePublicUrl(asString(row.demo_url ?? row.live_url)),
             sourceUrl: sanitizePublicUrl(
               asString(row.source_url ?? row.github_url)

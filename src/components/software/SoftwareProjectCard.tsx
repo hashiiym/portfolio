@@ -17,6 +17,9 @@ export function SoftwareProjectCard({
 }: SoftwareProjectCardProps) {
   const prefersReducedMotion = useReducedMotion();
 
+  const visibleTech = project.tech.slice(0, 4);
+  const extraTechCount = Math.max(0, project.tech.length - visibleTech.length);
+
   return (
     <motion.article
       className="project-card project-card--software"
@@ -63,21 +66,26 @@ export function SoftwareProjectCard({
           <h4 className="project-title">{project.title}</h4>
           <p className="project-desc">{project.description}</p>
 
-          <div className="project-specs">
-            {project.specs.map((spec) => (
-              <div key={spec.label} className="project-spec-item">
-                <span className="project-spec-label">{spec.label}</span>
-                <span className="project-spec-value">{spec.value}</span>
-              </div>
-            ))}
-          </div>
+          {project.specs.length > 0 ? (
+            <div className="project-specs">
+              {project.specs.slice(0, 3).map((spec) => (
+                <div key={spec.label} className="project-spec-item">
+                  <span className="project-spec-label">{spec.label}</span>
+                  <span className="project-spec-value">{spec.value}</span>
+                </div>
+              ))}
+            </div>
+          ) : null}
 
           <div className="project-tech">
-            {project.tech.map((tag) => (
+            {visibleTech.map((tag) => (
               <span key={tag} className="project-tech-tag">
                 {tag}
               </span>
             ))}
+            {extraTechCount > 0 ? (
+              <span className="project-tech-tag">+{extraTechCount}</span>
+            ) : null}
           </div>
         </div>
 

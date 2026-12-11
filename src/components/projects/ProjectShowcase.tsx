@@ -15,6 +15,7 @@ import { HardwareProjectCard } from '@/components/hardware/HardwareProjectCard';
 import { SoftwareProjectCard } from '@/components/software/SoftwareProjectCard';
 import { LabEntryLink } from '@/components/projects/LabEntryLink';
 import { SectionHeader } from '@/components/ui/SectionHeader';
+import { EmptyState } from '@/components/ui/EmptyState';
 import type { ProjectItem } from '@/types/project';
 
 const PANEL_ID = 'project-showcase-panel';
@@ -37,6 +38,13 @@ export function ProjectShowcase({
   const activeProjects =
     featuredProjects.length > 0 ? featuredProjects : worldProjects;
   const isHardware = activeWorld === 'hardware';
+  const isCompactGrid = activeProjects.length >= 3;
+  const countLabel = String(activeProjects.length).padStart(2, '0');
+  const worldSummary = `${countLabel} ${
+    isHardware
+      ? 'FEATURED SYSTEMS · EMBEDDED & EDGE'
+      : 'FEATURED PRODUCTS · WEB & AI'
+  }`;
 
   return (
     <>
@@ -84,26 +92,40 @@ export function ProjectShowcase({
                   {worldConfig.description}
                 </p>
               </div>
-              <div className="world-intro-meta">{worldConfig.indexSummary}</div>
+              <div className="world-intro-meta">{worldSummary}</div>
             </div>
 
-            <div className="projects-grid">
-              {activeProjects.map((project, index) =>
-                isHardware ? (
-                  <HardwareProjectCard
-                    key={project.id}
-                    project={project}
-                    index={index}
-                  />
-                ) : (
-                  <SoftwareProjectCard
-                    key={project.id}
-                    project={project}
-                    index={index}
-                  />
-                )
-              )}
-            </div>
+            {activeProjects.length > 0 ? (
+              <div
+                className={`projects-grid${
+                  isCompactGrid ? ' projects-grid--compact' : ''
+                }`}
+              >
+                {activeProjects.map((project, index) =>
+                  isHardware ? (
+                    <HardwareProjectCard
+                      key={project.id}
+                      project={project}
+                      index={index}
+                    />
+                  ) : (
+                    <SoftwareProjectCard
+                      key={project.id}
+                      project={project}
+                      index={index}
+                    />
+                  )
+                )}
+              </div>
+            ) : (
+              <EmptyState
+                label={worldConfig.label}
+                title={`No published ${activeWorld} projects yet.`}
+                description={`Published ${activeWorld} entries will appear here once marked public and published.`}
+                actionHref={worldConfig.ctaHref}
+                actionLabel={worldConfig.ctaLabel}
+              />
+            )}
 
             <div className="showcase-footer">
               <span className="showcase-footer-note">

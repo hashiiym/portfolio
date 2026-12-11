@@ -41,3 +41,24 @@ export const SHOWCASE_ENTER_TRANSITION: Transition = {
   duration: 0.3,
   ease: MOTION_EASE,
 };
+
+export const NOTCH_EXPAND_TRANSITION: Transition = {
+  type: 'spring',
+  stiffness: 240,
+  damping: 28,
+  mass: 0.9,
+};
+
+export const NOTCH_COLLAPSE_TRANSITION: Transition = {
+  type: 'spring',
+  stiffness: 280,
+  damping: 32,
+  mass: 0.85,
+};
+
+export const NOTCH_HOVER_TRANSITION: Transition = {
+  type: 'spring',
+  stiffness: 360,
+  damping: 30,
+  mass: 0.65,
+};

@@ -1,6 +1,6 @@
 'use client';
 
-import { motion, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion, type Variants } from 'motion/react';
 import { MOTION_EASE } from '@/lib/motion';
 
 interface RevealHeadingProps {
@@ -8,33 +8,57 @@ interface RevealHeadingProps {
   className?: string;
 }
 
+const HEADING_VARIANTS: Variants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.045,
+      delayChildren: 0.04,
+    },
+  },
+};
+
+const WORD_VARIANTS: Variants = {
+  hidden: {
+    y: '100%',
+    opacity: 0,
+  },
+  visible: {
+    y: '0%',
+    opacity: 1,
+    transition: {
+      duration: 0.55,
+      ease: MOTION_EASE,
+    },
+  },
+};
+
 export function RevealHeading({ text, className = '' }: RevealHeadingProps) {
   const prefersReducedMotion = useReducedMotion();
-  const words = text.trim().split(/\s+/);
+  const words = text.trim().split(/\s+/).filter(Boolean);
 
   if (prefersReducedMotion) {
     return <h2 className={`reveal-heading ${className}`}>{text}</h2>;
   }
 
   return (
-    <h2 className={`reveal-heading ${className}`}>
+    <motion.h2
+      className={`reveal-heading ${className}`}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 'some' }}
+      variants={HEADING_VARIANTS}
+    >
       {words.map((word, idx) => (
         <span key={`${word}-${idx}`} className="word-wrapper">
           <motion.span
             className="reveal-word-motion"
-            initial={{ y: '100%', opacity: 0 }}
-            whileInView={{ y: '0%', opacity: 1 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{
-              duration: 0.65,
-              delay: 0.08 + idx * 0.045,
-              ease: MOTION_EASE,
-            }}
+            variants={WORD_VARIANTS}
           >
             {word}
           </motion.span>
         </span>
       ))}
-    </h2>
+    </motion.h2>
   );
 }

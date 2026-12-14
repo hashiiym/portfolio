@@ -25,12 +25,16 @@ export function AboutSection({ profile = DEFAULT_PROFILE }: AboutSectionProps) {
             />
 
             {profile.bioParagraphs.map((paragraph, idx) => (
-              <Reveal key={`bio-${idx}`} delay={0.05 * (idx + 1)}>
+              <Reveal
+                key={`bio-${idx}`}
+                className="about-bio-reveal"
+                delay={0.05 * (idx + 1)}
+              >
                 <p className="about-bio">{paragraph}</p>
               </Reveal>
             ))}
 
-            <Reveal delay={0.15}>
+            <Reveal className="about-stats-reveal" delay={0.15}>
               <div className="about-stats">
                 {profile.stats.map((stat, idx) => (
                   <div key={stat.label} className="contents">
@@ -77,9 +81,10 @@ export function AboutSection({ profile = DEFAULT_PROFILE }: AboutSectionProps) {
             </div>
             <Link
               href="/about"
-              className="min-h-[44px] px-3 inline-flex items-center font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--color-text-muted)] hover:text-white transition-colors"
+              className="about-philosophy-cta min-h-[44px] px-3 inline-flex items-center font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--color-text-muted)] hover:text-white transition-colors"
             >
-              Read Philosophy →
+              <span>Read Philosophy</span>
+              <span aria-hidden="true">→</span>
             </Link>
           </Reveal>
         </div>

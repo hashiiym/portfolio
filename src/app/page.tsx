@@ -1,11 +1,13 @@
 import { PageShell } from '@/components/layout/PageShell';
 import { HeroSection } from '@/components/home/HeroSection';
+import { MobileProofSection } from '@/components/home/MobileProofSection';
 import { AboutSection } from '@/components/home/AboutSection';
 import { TechnologyCarousel } from '@/components/home/TechnologyCarousel';
 import { SkillsSection } from '@/components/home/SkillsSection';
 import { TrajectorySection } from '@/components/home/TrajectorySection';
 import { ProjectsSection } from '@/components/home/ProjectsSection';
 import { ContactSection } from '@/components/home/ContactSection';
+import { MobileQuickBar } from '@/components/layout/MobileQuickBar';
 import {
   getPublicProfile,
   getPublicProjects,
@@ -27,45 +29,53 @@ export default async function HomePage() {
 
   return (
     <PageShell>
-      {sectionVisibility.hero ? (
-        <HeroSection
-          profile={profile}
+      <div className="home-flow">
+        {sectionVisibility.hero ? (
+          <HeroSection
+            profile={profile}
+            enableAnimations={
+              animationPreferences.enableAnimations &&
+              !animationPreferences.reducedMotion
+            }
+            enableGlow={
+              animationPreferences.enableAnimations &&
+              animationPreferences.enableHeroGlow
+            }
+            enableParallax={
+              animationPreferences.enableAnimations &&
+              animationPreferences.enableParallax
+            }
+          />
+        ) : null}
+
+        {sectionVisibility.about ? (
+          <MobileProofSection profile={profile} />
+        ) : null}
+
+        {sectionVisibility.about ? <AboutSection profile={profile} /> : null}
+
+        <TechnologyCarousel
+          skills={skills}
           enableAnimations={
             animationPreferences.enableAnimations &&
             !animationPreferences.reducedMotion
           }
-          enableGlow={
-            animationPreferences.enableAnimations &&
-            animationPreferences.enableHeroGlow
-          }
-          enableParallax={
-            animationPreferences.enableAnimations &&
-            animationPreferences.enableParallax
-          }
         />
-      ) : null}
 
-      {sectionVisibility.about ? <AboutSection profile={profile} /> : null}
+        {sectionVisibility.skills ? <SkillsSection skills={skills} /> : null}
 
-      <TechnologyCarousel
-        skills={skills}
-        enableAnimations={
-          animationPreferences.enableAnimations &&
-          !animationPreferences.reducedMotion
-        }
-      />
+        {sectionVisibility.trajectory ? (
+          <TrajectorySection items={trajectory} />
+        ) : null}
 
-      {sectionVisibility.skills ? <SkillsSection skills={skills} /> : null}
+        {sectionVisibility.projects ? (
+          <ProjectsSection projects={projects} />
+        ) : null}
 
-      {sectionVisibility.trajectory ? (
-        <TrajectorySection items={trajectory} />
-      ) : null}
+        {sectionVisibility.contact ? <ContactSection profile={profile} /> : null}
+      </div>
 
-      {sectionVisibility.projects ? (
-        <ProjectsSection projects={projects} />
-      ) : null}
-
-      {sectionVisibility.contact ? <ContactSection profile={profile} /> : null}
+      <MobileQuickBar profile={profile} />
     </PageShell>
   );
 }

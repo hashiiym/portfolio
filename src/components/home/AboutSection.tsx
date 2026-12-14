@@ -3,14 +3,19 @@ import Link from 'next/link';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { Reveal } from '@/components/animations/Reveal';
+import { TiltedCard } from '@/components/animations/TiltedCard';
 import { DEFAULT_PROFILE } from '@/lib/site';
 import type { ProfileData } from '@/types/portfolio';
 
 interface AboutSectionProps {
   profile?: ProfileData;
+  enableAnimations?: boolean;
 }
 
-export function AboutSection({ profile = DEFAULT_PROFILE }: AboutSectionProps) {
+export function AboutSection({
+  profile = DEFAULT_PROFILE,
+  enableAnimations = true,
+}: AboutSectionProps) {
   const portraitSrc = profile.portraitUrl || DEFAULT_PROFILE.portraitUrl;
   const isLocalPortrait = Boolean(portraitSrc?.startsWith('/'));
 
@@ -53,28 +58,51 @@ export function AboutSection({ profile = DEFAULT_PROFILE }: AboutSectionProps) {
 
           <Reveal className="about-portrait-wrapper" delay={0.1}>
             <div
-              className={`about-portrait-box overflow-hidden ${
-                portraitSrc ? '' : 'about-portrait-box--placeholder'
+              className={`about-portrait-box ${
+                portraitSrc
+                  ? 'about-portrait-box--tilted'
+                  : 'about-portrait-box--placeholder overflow-hidden'
               }`}
             >
               {portraitSrc ? (
-                isLocalPortrait ? (
-                  <Image
-                    src={portraitSrc}
-                    alt={profile.name}
-                    fill
-                    sizes="(max-width: 768px) 280px, 320px"
-                    className="object-cover object-top grayscale"
-                  />
-                ) : (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img
-                    src={portraitSrc}
-                    alt={profile.name}
-                    className="h-full w-full object-cover object-top grayscale"
-                    loading="lazy"
-                  />
-                )
+                <TiltedCard
+                  enabled={enableAnimations}
+                  rotateAmplitude={12}
+                  scaleOnHover={1.04}
+                  perspective={1000}
+                  smoothness={0.65}
+                  glare={0.2}
+                  glareColor="#ffffff"
+                  shadow={0.3}
+                  parallax={0.6}
+                  trackWindow={false}
+                  floating={false}
+                  gyroscope={false}
+                  intro={false}
+                  showTooltip={false}
+                  displayOverlayContent={false}
+                  flipOnClick={false}
+                >
+                  {isLocalPortrait ? (
+                    <Image
+                      src={portraitSrc}
+                      alt={profile.name}
+                      fill
+                      sizes="(max-width: 767px) 88px, (max-width: 768px) 280px, 320px"
+                      className="object-cover object-top grayscale select-none pointer-events-none"
+                      draggable={false}
+                    />
+                  ) : (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={portraitSrc}
+                      alt={profile.name}
+                      className="h-full w-full object-cover object-top grayscale select-none pointer-events-none"
+                      loading="lazy"
+                      draggable={false}
+                    />
+                  )}
+                </TiltedCard>
               ) : (
                 <span className="about-portrait-label">[ Portrait ]</span>
               )}

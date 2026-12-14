@@ -52,7 +52,15 @@ export default async function HomePage() {
           <MobileProofSection profile={profile} />
         ) : null}
 
-        {sectionVisibility.about ? <AboutSection profile={profile} /> : null}
+        {sectionVisibility.about ? (
+          <AboutSection
+            profile={profile}
+            enableAnimations={
+              animationPreferences.enableAnimations &&
+              !animationPreferences.reducedMotion
+            }
+          />
+        ) : null}
 
         <TechnologyCarousel
           skills={skills}

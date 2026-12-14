@@ -20,7 +20,7 @@ export default async function SoftwareStudioPage() {
 
   return (
     <PageShell>
-      <section className="pt-24 pb-16 sm:pt-36 sm:pb-24">
+      <section className="pt-28 pb-16 sm:pt-36 sm:pb-24">
         <PageContainer>
           <div className="max-w-2xl mb-10 sm:mb-12">
             <TechnicalLabel className="mb-4">
@@ -30,8 +30,9 @@ export default async function SoftwareStudioPage() {
               Software Studio
             </h1>
             <p className="font-sans text-[17px] leading-relaxed text-[var(--color-text-secondary)]">
-              Transforming curiosity into digital experiences. Foundation route
-              for web applications, AI workflows, and software architecture.
+              Transforming curiosity into digital experiences. Full-stack web
+              applications, machine learning workflows, and interactive product
+              systems.
             </p>
           </div>
 
@@ -61,23 +62,22 @@ export default async function SoftwareStudioPage() {
             </div>
           )}
 
-          <div className="rounded border border-dashed border-[var(--color-border)] p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <p className="font-mono text-xs text-[var(--color-text-muted)] leading-relaxed">
-              Detailed Software Studio layout, product mockups, and system
-              previews are scheduled for Phase 6.
-            </p>
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 shrink-0">
+          <div className="pt-8 border-t border-[var(--color-border-subtle)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--color-text-muted)]">
+              {String(softwareProjects.length).padStart(2, '0')} Published Products
+            </span>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
               <Link
                 href="/#projects"
                 className="min-h-[44px] inline-flex items-center font-mono text-xs uppercase tracking-[0.12em] text-white hover:underline underline-offset-4"
               >
-                ← Projects
+                ← Featured Projects
               </Link>
               <Link
                 href="/hardware"
                 className="min-h-[44px] inline-flex items-center font-mono text-xs uppercase tracking-[0.12em] text-[var(--color-text-muted)] hover:text-white transition-colors"
               >
-                Hardware Lab →
+                Explore Hardware Lab →
               </Link>
             </div>
           </div>

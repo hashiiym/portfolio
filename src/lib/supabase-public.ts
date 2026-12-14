@@ -25,12 +25,16 @@ import type {
   SiteSettingsData,
 } from '@/types/portfolio';
 import type {
+  HardwareSpecsData,
+  MediaOrientation,
   ProjectComponentItem,
   ProjectItem,
   ProjectMediaItem,
   ProjectSpec,
   ProjectVisualKind,
   ProjectWorld,
+  SoftwareSpecsData,
+  TechStackGroup,
 } from '@/types/project';
 
 type UnknownRow = Record<string, unknown>;
@@ -280,9 +284,8 @@ function mapSiteSettingsRow(row: UnknownRow | null): SiteSettingsData {
 
 function resolveVisualKind(
   slug: string,
-  world: ProjectWorld,
   rawVisual: string | undefined
-): ProjectVisualKind {
+): ProjectVisualKind | undefined {
   if (
     rawVisual === 'rfid-schematic' ||
     rawVisual === 'edge-ai-schematic' ||
@@ -295,11 +298,76 @@ function resolveVisualKind(
   if (slug === 'imagine-cup-mvp') return 'edge-ai-schematic';
   if (slug === 'sparkhub') return 'sparkhub-ui';
   if (slug === 'printora') return 'printora-ui';
-  return world === 'hardware' ? 'rfid-schematic' : 'sparkhub-ui';
+  return undefined;
+}
+
+function resolveMediaOrientation(
+  width?: number,
+  height?: number
+): MediaOrientation | undefined {
+  if (!width || !height || width <= 0 || height <= 0) return undefined;
+  if (height > width * 1.08) return 'portrait';
+  if (width > height * 1.15) return 'landscape';
+  return 'square';
+}
+
+function isConciseSpecValue(value: string | undefined, maxLength = 80): value is string {
+  if (!value) return false;
+  if (/[\r\n]/.test(value)) return false;
+  return value.length <= maxLength;
+}
+
+function splitRespectingParentheses(input: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (ch === '(') depth++;
+    else if (ch === ')' && depth > 0) depth--;
+    else if (ch === ',' && depth === 0) {
+      const piece = input.slice(start, i).trim();
+      if (piece) parts.push(piece);
+      start = i + 1;
+    }
+  }
+  const tail = input.slice(start).trim();
+  if (tail) parts.push(tail);
+  return parts;
+}
+
+function parseTechStackGroups(details: string | undefined): TechStackGroup[] {
+  if (!details) return [];
+  const groups: TechStackGroup[] = [];
+  const lines = details
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  for (const line of lines) {
+    const cleanLine = line.replace(/^[-*•]\s*/, '');
+    const match = /^([A-Za-z0-9 &/+._-]{2,40}):\s+(.+)$/.exec(cleanLine);
+    if (!match) {
+      // If a non-empty line is prose rather than Category: items, avoid partial misparsing
+      return [];
+    }
+    const category = match[1].trim();
+    const items = splitRespectingParentheses(match[2]);
+    if (category && items.length > 0) {
+      groups.push({ category, items });
+    }
+  }
+
+  return groups;
 }
 
 // Only explicitly public image assets may be rendered on the public site.
-function mapPublicProjectImage(value: unknown, title: string, order = 0): ProjectMediaItem | undefined {
+function mapPublicProjectImage(
+  value: unknown,
+  title: string,
+  order = 0,
+  mediaRole?: string
+): ProjectMediaItem | undefined {
   const asset = asRecord(value);
   if (!asset || asset.visibility !== 'public' || asset.bucket !== 'portfolio-public') return undefined;
   const mime = asString(asset.mime_type);
@@ -307,17 +375,25 @@ function mapPublicProjectImage(value: unknown, title: string, order = 0): Projec
   const url = sanitizePublicUrl(asString(asset.public_url));
   const id = asString(asset.id);
   if (!id || !url || !/^https?:\/\//i.test(url)) return undefined;
+  const rawWidth = asNumber(asset.width, 0);
+  const rawHeight = asNumber(asset.height, 0);
+  const width = rawWidth > 0 ? rawWidth : undefined;
+  const height = rawHeight > 0 ? rawHeight : undefined;
   return {
     id,
     url,
     alt: asString(asset.alt_text) ?? `${title} project image`,
     caption: asString(asset.caption),
     mediaType: asString(asset.asset_kind),
+    mediaRole,
+    width,
+    height,
+    orientation: resolveMediaOrientation(width, height),
     displayOrder: order,
   };
 }
 
-const PROJECT_SELECT = '*, cover_media:media_assets!projects_cover_media_id_fkey(id,public_url,alt_text,caption,asset_kind,mime_type,visibility,bucket), project_media(*, media_assets!project_media_media_id_fkey(id,public_url,alt_text,caption,asset_kind,mime_type,visibility,bucket)), project_components(*)';
+const PROJECT_SELECT = '*, cover_media:media_assets!projects_cover_media_id_fkey(id,public_url,alt_text,caption,asset_kind,mime_type,width,height,visibility,bucket), project_media(*, media_assets!project_media_media_id_fkey(id,public_url,alt_text,caption,asset_kind,mime_type,width,height,visibility,bucket)), project_components(*)';
 
 function mapProjectRow(row: UnknownRow, index: number): ProjectItem | null {
   if (!isRowPubliclyVisible(row)) return null;
@@ -329,7 +405,15 @@ function mapProjectRow(row: UnknownRow, index: number): ProjectItem | null {
   const rawWorld = asString(row.world ?? row.category ?? row.domain)?.toLowerCase();
   const world: ProjectWorld = rawWorld === 'software' ? 'software' : 'hardware';
 
-  const fallbackMatch = PORTFOLIO_PROJECTS.find((p) => p.slug === slug);
+  const isManaged =
+    Object.prototype.hasOwnProperty.call(row, 'domain') ||
+    Object.prototype.hasOwnProperty.call(row, 'tech_tags') ||
+    Object.prototype.hasOwnProperty.call(row, 'hardware_specs') ||
+    Object.prototype.hasOwnProperty.call(row, 'software_specs');
+
+  const fallbackMatch = isManaged
+    ? undefined
+    : PORTFOLIO_PROJECTS.find((p) => p.slug === slug);
 
   const rawSpecs = Array.isArray(row.specs) ? row.specs : [];
   const specs: ProjectSpec[] = rawSpecs
@@ -338,19 +422,42 @@ function mapProjectRow(row: UnknownRow, index: number): ProjectItem | null {
       if (!rec) return null;
       const label = asString(rec.label);
       const value = asString(rec.value);
-      return label && value ? { label, value } : null;
+      return label && isConciseSpecValue(value, 80) ? { label, value } : null;
     })
     .filter((entry): entry is ProjectSpec => entry !== null);
 
-  const coverImage = mapPublicProjectImage(row.cover_media, title);
   const rawMedia = Array.isArray(row.project_media) ? row.project_media : [];
+  const rawCoverRec = asRecord(row.cover_media);
+  const rawCoverId = asString(rawCoverRec?.id);
+  const matchingCoverLink = rawCoverId
+    ? rawMedia
+        .map(asRecord)
+        .find((rec) => asString(asRecord(rec?.media_assets)?.id ?? rec?.media_id) === rawCoverId)
+    : null;
+
+  const coverImage = mapPublicProjectImage(
+    row.cover_media,
+    title,
+    0,
+    asString(matchingCoverLink?.media_role)
+  );
+
   const media: ProjectMediaItem[] = rawMedia
     .map((entry, idx): ProjectMediaItem | null => {
       const rec = asRecord(entry);
       if (!rec) return null;
-      const image = mapPublicProjectImage(rec.media_assets, title, asNumber(rec.display_order, idx));
+      const image = mapPublicProjectImage(
+        rec.media_assets,
+        title,
+        asNumber(rec.display_order, idx),
+        asString(rec.media_role)
+      );
       if (!image || image.id === coverImage?.id) return null;
-      return { ...image, id: asString(rec.id) ?? image.id, caption: asString(rec.caption) ?? image.caption };
+      return {
+        ...image,
+        id: asString(rec.id) ?? image.id,
+        caption: asString(rec.caption) ?? image.caption,
+      };
     })
     .filter((entry): entry is ProjectMediaItem => entry !== null)
     .sort((a, b) => a.displayOrder - b.displayOrder);
@@ -369,7 +476,7 @@ function mapProjectRow(row: UnknownRow, index: number): ProjectItem | null {
         name,
         partNumber: asString(rec.part_number),
         category: asString(rec.category),
-        quantity: asString(rec.quantity ? String(rec.quantity) : undefined),
+        quantity: asString(rec.quantity !== undefined && rec.quantity !== null ? String(rec.quantity) : undefined),
         specification: asString(rec.specification ?? rec.spec),
         notes: asString(rec.notes),
         displayOrder: asNumber(rec.display_order, idx),
@@ -379,27 +486,111 @@ function mapProjectRow(row: UnknownRow, index: number): ProjectItem | null {
     .sort((a, b) => a.displayOrder - b.displayOrder);
 
   const rawCaseStudy = asRecord(row.case_study);
-  const hardware = asRecord(row.hardware_specs);
-  const software = asRecord(row.software_specs);
-  const isManaged = Object.prototype.hasOwnProperty.call(row, 'tech_tags');
+  const rawHardware = asRecord(row.hardware_specs);
+  const rawSoftware = asRecord(row.software_specs);
+
+  const hardwareSpecs: HardwareSpecsData | undefined = rawHardware
+    ? {
+        mcuOrPlatform: asString(rawHardware.mcu_or_platform),
+        sensorPlatform: asString(rawHardware.sensor_platform ?? rawHardware.sensors),
+        firmwareLanguage: asString(rawHardware.firmware_language),
+        communicationProtocol: asString(rawHardware.communication_protocol ?? rawHardware.protocol),
+        connectivity: asString(rawHardware.connectivity),
+        powerProfile: asString(rawHardware.power_profile),
+        specifications: asString(rawHardware.specifications),
+        workingPrinciple: asString(rawHardware.working_principle),
+        firmwareSummary: asString(rawHardware.firmware_summary),
+        firmwareRepoUrl: sanitizePublicUrl(asString(rawHardware.firmware_repo_url)),
+        architectureNotes: asString(rawHardware.architecture_notes),
+        testingResults: asString(rawHardware.testing_results),
+      }
+    : undefined;
+
+  const softwareSpecs: SoftwareSpecsData | undefined = rawSoftware
+    ? {
+        framework: asString(rawSoftware.framework),
+        database: asString(rawSoftware.database),
+        language: asString(rawSoftware.language),
+        aiProvider: asString(rawSoftware.ai_provider),
+        deploymentTarget: asString(rawSoftware.deployment_target),
+        features: asStringArray(rawSoftware.features),
+        architectureNotes: asString(rawSoftware.architecture_notes),
+        techStackDetails: asString(rawSoftware.tech_stack_details),
+        demoInstructions: asString(rawSoftware.demo_instructions),
+      }
+    : undefined;
 
   const derivedSpecs: ProjectSpec[] = [];
   if (specs.length === 0) {
-    const platform = asString(hardware?.mcu_or_platform);
-    const power = asString(hardware?.power_profile);
-    const firmware = asString(hardware?.firmware_summary);
-    const target = asString(software?.deployment_target);
-    const stackDetails = asString(software?.tech_stack_details);
-    if (platform) derivedSpecs.push({ label: 'PLATFORM', value: platform });
-    if (power) derivedSpecs.push({ label: 'POWER', value: power });
-    if (firmware) derivedSpecs.push({ label: 'FIRMWARE', value: firmware });
-    if (target) derivedSpecs.push({ label: 'TARGET', value: target });
-    if (stackDetails) derivedSpecs.push({ label: 'STACK', value: stackDetails });
+    if (world === 'hardware' && hardwareSpecs) {
+      if (isConciseSpecValue(hardwareSpecs.mcuOrPlatform, 56)) {
+        derivedSpecs.push({ label: 'Platform', value: hardwareSpecs.mcuOrPlatform });
+      }
+      if (isConciseSpecValue(hardwareSpecs.sensorPlatform, 56)) {
+        derivedSpecs.push({ label: 'Sensors', value: hardwareSpecs.sensorPlatform });
+      }
+      if (isConciseSpecValue(hardwareSpecs.firmwareLanguage, 56)) {
+        derivedSpecs.push({ label: 'Firmware', value: hardwareSpecs.firmwareLanguage });
+      }
+      if (isConciseSpecValue(hardwareSpecs.communicationProtocol, 56)) {
+        derivedSpecs.push({ label: 'Protocol', value: hardwareSpecs.communicationProtocol });
+      }
+      if (isConciseSpecValue(hardwareSpecs.connectivity, 56)) {
+        derivedSpecs.push({ label: 'Connectivity', value: hardwareSpecs.connectivity });
+      }
+      if (isConciseSpecValue(hardwareSpecs.powerProfile, 56)) {
+        derivedSpecs.push({ label: 'Power Supply', value: hardwareSpecs.powerProfile });
+      }
+    } else if (world === 'software' && softwareSpecs) {
+      if (isConciseSpecValue(softwareSpecs.framework, 56)) {
+        derivedSpecs.push({ label: 'Framework', value: softwareSpecs.framework });
+      }
+      if (isConciseSpecValue(softwareSpecs.database, 56)) {
+        derivedSpecs.push({ label: 'Database', value: softwareSpecs.database });
+      }
+      if (isConciseSpecValue(softwareSpecs.language, 56)) {
+        derivedSpecs.push({ label: 'Language', value: softwareSpecs.language });
+      }
+      if (isConciseSpecValue(softwareSpecs.aiProvider, 56)) {
+        derivedSpecs.push({ label: 'AI Provider', value: softwareSpecs.aiProvider });
+      }
+      if (isConciseSpecValue(softwareSpecs.deploymentTarget, 84)) {
+        derivedSpecs.push({ label: 'Deployment', value: softwareSpecs.deploymentTarget });
+      }
+    }
   }
+
+  const rawDocCandidate = asRecord(row.description_doc);
+  const overviewDoc =
+    rawDocCandidate && rawDocCandidate.type === 'doc'
+      ? (rawDocCandidate as unknown as TiptapNode)
+      : null;
+  const overviewMarkdown = asString(row.description_markdown) ?? null;
+
   const description =
-    asString(row.description ?? row.summary) ??
+    asString(row.summary ?? row.description) ??
     fallbackMatch?.description ??
     '';
+
+  const parsedTechStackGroups = parseTechStackGroups(
+    softwareSpecs?.techStackDetails
+  );
+
+  const rawCaseOverview = asString(rawCaseStudy?.overview ?? row.overview);
+  const firmwareOverview =
+    world === 'hardware'
+      ? hardwareSpecs?.firmwareSummary
+      : undefined;
+
+  const longPowerNotes =
+    world === 'hardware' &&
+    hardwareSpecs?.powerProfile &&
+    !isConciseSpecValue(hardwareSpecs.powerProfile, 56)
+      ? hardwareSpecs.powerProfile
+      : undefined;
+
+  const longHardwareSpecsNotes =
+    world === 'hardware' ? hardwareSpecs?.specifications : undefined;
 
   return {
     id: asString(row.id) ?? fallbackMatch?.id ?? slug,
@@ -410,33 +601,42 @@ function mapProjectRow(row: UnknownRow, index: number): ProjectItem | null {
       String(index + 1).padStart(2, '0'),
     world,
     featured: asBoolean(row.featured, fallbackMatch?.featured ?? true),
+    isManaged,
     title,
+    subtitle: asString(row.subtitle),
     description,
-    tech: isManaged ? asStringArray(row.tech_tags) : asStringArray(row.tech ?? row.tech_stack),
-    githubUrl: sanitizePublicUrl(asString(isManaged ? row.repo_url : row.github_url)),
-    liveUrl: sanitizePublicUrl(asString(isManaged ? row.demo_url : row.live_url)),
+    tech: isManaged
+      ? asStringArray(row.tech_tags)
+      : asStringArray(row.tech ?? row.tech_stack),
+    githubUrl: sanitizePublicUrl(
+      asString(isManaged ? row.repo_url : row.github_url)
+    ),
+    liveUrl: sanitizePublicUrl(
+      asString(isManaged ? row.demo_url : row.live_url)
+    ),
     docsUrl: sanitizePublicUrl(asString(row.docs_url)),
     detailsUrl: `/${world}/${slug}`,
-    visualKind: resolveVisualKind(slug, world, asString(row.visual_kind)),
+    visualKind: resolveVisualKind(slug, asString(row.visual_kind)),
     schematicCode:
       asString(row.schematic_code) ??
       fallbackMatch?.schematicCode ??
-      `${world === 'hardware' ? 'FIG' : 'SYS'} ${String(index + 1).padStart(2, '0')}`,
+      `${world === 'hardware' ? 'HARDWARE LAB' : 'SOFTWARE STUDIO'}`,
     previewRoute:
       asString(row.preview_route) ??
       fallbackMatch?.previewRoute ??
-      `${slug}`,
+      `${world === 'hardware' ? 'EMBEDDED' : 'DIGITAL PRODUCT'}`,
     specs:
       specs.length > 0
         ? specs
         : derivedSpecs.length > 0
-          ? derivedSpecs.slice(0, 3)
+          ? derivedSpecs
           : fallbackMatch?.specs ?? [],
+    hardwareSpecs,
+    softwareSpecs,
     caseStudy: {
-      overview:
-        asString(row.description_markdown ?? rawCaseStudy?.overview ?? row.overview) ??
-        fallbackMatch?.caseStudy.overview ??
-        description,
+      overview: rawCaseOverview ?? fallbackMatch?.caseStudy.overview,
+      overviewDoc,
+      overviewMarkdown,
       problemStatement:
         asString(rawCaseStudy?.problem_statement ?? row.problem_statement) ??
         fallbackMatch?.caseStudy.problemStatement,
@@ -445,8 +645,15 @@ function mapProjectRow(row: UnknownRow, index: number): ProjectItem | null {
         fallbackMatch?.caseStudy.solution,
       architectureSummary:
         asString(
-          hardware?.architecture_notes ?? software?.architecture_notes ?? rawCaseStudy?.architecture_summary ?? row.architecture_summary
+          hardwareSpecs?.architectureNotes ??
+            softwareSpecs?.architectureNotes ??
+            rawCaseStudy?.architecture_summary ??
+            row.architecture_summary
         ) ?? fallbackMatch?.caseStudy.architectureSummary,
+      technicalImplementation: longHardwareSpecsNotes,
+      firmwareOverview,
+      powerAndElectrical: longPowerNotes,
+      testingAndResults: hardwareSpecs?.testingResults,
       hardwareComponents:
         components.length > 0
           ? components.map((c) => c.name)
@@ -455,7 +662,12 @@ function mapProjectRow(row: UnknownRow, index: number): ProjectItem | null {
         asStringArray(rawCaseStudy?.software_stack).length > 0
           ? asStringArray(rawCaseStudy?.software_stack)
           : fallbackMatch?.caseStudy.softwareStack,
+      techStackGroups:
+        parsedTechStackGroups.length > 0 ? parsedTechStackGroups : undefined,
+      features: softwareSpecs?.features,
+      demoInstructions: softwareSpecs?.demoInstructions,
       workingPrinciple:
+        hardwareSpecs?.workingPrinciple ??
         asString(rawCaseStudy?.working_principle) ??
         fallbackMatch?.caseStudy.workingPrinciple,
       challenges: asStringArray(rawCaseStudy?.challenges),

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import type { ProjectItem } from '@/types/project';
 import { ProjectVisual } from '@/components/projects/ProjectVisual';
+import { computeCoverRenderGeometry } from '@/lib/cover-presentation';
 
 interface ProjectCoverVisualProps {
   project: ProjectItem;
@@ -31,10 +32,69 @@ function CoverContent({
   project: ProjectItem;
   detail: boolean;
 }) {
-  const [failed, setFailed] = useState(false);
   const cover = project.coverImage;
+  const [failed, setFailed] = useState(false);
+  const [naturalDims, setNaturalDims] = useState<{
+    width: number;
+    height: number;
+  } | null>(
+    cover?.width && cover?.height
+      ? { width: cover.width, height: cover.height }
+      : null
+  );
 
   if (cover && !failed) {
+    const cardTransform = !detail ? project.coverPresentation?.card : undefined;
+    const useCustomCardPresentation = Boolean(
+      cardTransform && (!cardTransform.mediaId || cardTransform.mediaId === cover.id)
+    );
+
+    if (useCustomCardPresentation && cardTransform) {
+      const dims = naturalDims ?? {
+        width: cover.width || 1600,
+        height: cover.height || 900,
+      };
+      const geo = computeCoverRenderGeometry({
+        transform: cardTransform,
+        naturalWidth: dims.width,
+        naturalHeight: dims.height,
+        frameAspect: 16 / 9,
+      });
+      const frameClass =
+        cardTransform.fitMode === 'fill'
+          ? 'project-cover-frame project-cover-frame--photo'
+          : 'project-cover-frame project-cover-frame--contain';
+
+      return (
+        <div className={frameClass}>
+          <div style={geo.stageStyle}>
+            <div style={geo.rotBoxStyle}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={cover.url}
+                alt={cover.alt}
+                width={dims.width}
+                height={dims.height}
+                style={geo.imgStyle}
+                loading="lazy"
+                decoding="async"
+                onError={() => setFailed(true)}
+                onLoad={(event) => {
+                  const img = event.currentTarget;
+                  if (img.naturalWidth > 0 && img.naturalHeight > 0 && !naturalDims) {
+                    setNaturalDims({
+                      width: img.naturalWidth,
+                      height: img.naturalHeight,
+                    });
+                  }
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     const canCropCover = !detail && isSuitableCoverPhoto(project);
     const frameClass = detail
       ? 'project-cover-frame project-cover-frame--detail'

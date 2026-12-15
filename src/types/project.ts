@@ -1,5 +1,7 @@
 import type { TiptapNode } from '@/types/journal';
 
+import type { ProjectCoverPresentation } from '@/lib/cover-presentation';
+
 export type ProjectWorld = 'hardware' | 'software';
 
 export type MediaOrientation = 'portrait' | 'landscape' | 'square';
@@ -115,6 +117,7 @@ export interface ProjectItem {
   softwareSpecs?: SoftwareSpecsData;
   caseStudy: CaseStudySections;
   coverImage?: ProjectMediaItem;
+  coverPresentation?: ProjectCoverPresentation;
   media?: ProjectMediaItem[];
   components?: ProjectComponentItem[];
 }

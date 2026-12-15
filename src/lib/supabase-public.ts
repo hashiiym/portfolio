@@ -11,6 +11,7 @@ import {
 import { PORTFOLIO_PROJECTS } from '@/lib/projects';
 import { getAllJournalPosts } from '@/lib/journal';
 import { sanitizePublicUrl } from '@/lib/sanitize-url';
+import { parseProjectCoverPresentation } from '@/lib/cover-presentation';
 import type {
   JournalHeading,
   JournalPostDetail,
@@ -592,6 +593,8 @@ function mapProjectRow(row: UnknownRow, index: number): ProjectItem | null {
   const longHardwareSpecsNotes =
     world === 'hardware' ? hardwareSpecs?.specifications : undefined;
 
+  const coverPresentation = parseProjectCoverPresentation(row.cover_presentation);
+
   return {
     id: asString(row.id) ?? fallbackMatch?.id ?? slug,
     slug,
@@ -674,6 +677,10 @@ function mapProjectRow(row: UnknownRow, index: number): ProjectItem | null {
       futureImprovements: asStringArray(rawCaseStudy?.future_improvements),
     },
     coverImage,
+    coverPresentation:
+      coverPresentation.card || coverPresentation.caseStudy
+        ? coverPresentation
+        : fallbackMatch?.coverPresentation,
     media,
     components,
   };

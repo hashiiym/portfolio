@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import type { MediaOrientation, ProjectItem } from '@/types/project';
 import { ProjectVisual } from '@/components/projects/ProjectVisual';
 import { MediaLightbox } from '@/components/projects/MediaLightbox';
+import { computeCoverRenderGeometry } from '@/lib/cover-presentation';
 
 interface AdaptiveProjectMediaProps {
   project: ProjectItem;
@@ -47,6 +48,28 @@ export function AdaptiveProjectMedia({
       ? Math.round(detectedDims.width * 1.25)
       : undefined;
 
+  const caseStudyTransform = project.coverPresentation?.caseStudy;
+  const useCustomCaseStudy = Boolean(
+    cover &&
+      !failed &&
+      caseStudyTransform?.mode === 'custom' &&
+      (!caseStudyTransform.mediaId || caseStudyTransform.mediaId === cover.id)
+  );
+  const effectiveDims = detectedDims ?? {
+    width: cover?.width || 1600,
+    height: cover?.height || 900,
+  };
+  const customCaseGeo =
+    useCustomCaseStudy && caseStudyTransform
+      ? computeCoverRenderGeometry({
+          transform: caseStudyTransform,
+          naturalWidth: effectiveDims.width,
+          naturalHeight: effectiveDims.height,
+          frameAspect: isPortrait ? 4 / 5 : isSquareDiagram ? 1 : 16 / 9,
+        })
+      : null;
+  const maxStageHeight = isPortrait ? 540 : isSquareDiagram ? 560 : 580;
+
   if (!cover || failed) {
     if (!project.visualKind) return null;
     return (
@@ -84,35 +107,77 @@ export function AdaptiveProjectMedia({
         className="case-study-media-trigger"
         aria-label={`Inspect ${cover.alt || project.title} at full resolution`}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={cover.url}
-          alt={cover.alt}
-          width={detectedDims?.width ?? cover.width}
-          height={detectedDims?.height ?? cover.height}
-          style={
-            maxNaturalCap ? { maxWidth: `${maxNaturalCap}px` } : undefined
-          }
-          className="case-study-cover-img"
-          loading="eager"
-          decoding="async"
-          onError={() => setFailed(true)}
-          onLoad={(event) => {
-            const img = event.currentTarget;
-            if (!img.naturalWidth || !img.naturalHeight) return;
-            if (!cover.orientation) {
-              setDetectedOrientation(
-                classifyDimensions(img.naturalWidth, img.naturalHeight)
-              );
+        {customCaseGeo ? (
+          <div
+            style={{
+              position: 'relative',
+              width: `min(100%, ${Math.round(maxStageHeight * customCaseGeo.cropAspect)}px)`,
+              maxWidth: maxNaturalCap ? `${maxNaturalCap}px` : '100%',
+              aspectRatio: `${customCaseGeo.cropAspect}`,
+              overflow: 'hidden',
+              borderRadius: '6px',
+            }}
+          >
+            <div style={customCaseGeo.rotBoxStyle}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={cover.url}
+                alt={cover.alt}
+                width={detectedDims?.width ?? cover.width}
+                height={detectedDims?.height ?? cover.height}
+                style={customCaseGeo.imgStyle}
+                loading="eager"
+                decoding="async"
+                onError={() => setFailed(true)}
+                onLoad={(event) => {
+                  const img = event.currentTarget;
+                  if (!img.naturalWidth || !img.naturalHeight) return;
+                  if (!cover.orientation) {
+                    setDetectedOrientation(
+                      classifyDimensions(img.naturalWidth, img.naturalHeight)
+                    );
+                  }
+                  if (!cover.width || !cover.height) {
+                    setDetectedDims({
+                      width: img.naturalWidth,
+                      height: img.naturalHeight,
+                    });
+                  }
+                }}
+              />
+            </div>
+          </div>
+        ) : (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={cover.url}
+            alt={cover.alt}
+            width={detectedDims?.width ?? cover.width}
+            height={detectedDims?.height ?? cover.height}
+            style={
+              maxNaturalCap ? { maxWidth: `${maxNaturalCap}px` } : undefined
             }
-            if (!cover.width || !cover.height) {
-              setDetectedDims({
-                width: img.naturalWidth,
-                height: img.naturalHeight,
-              });
-            }
-          }}
-        />
+            className="case-study-cover-img"
+            loading="eager"
+            decoding="async"
+            onError={() => setFailed(true)}
+            onLoad={(event) => {
+              const img = event.currentTarget;
+              if (!img.naturalWidth || !img.naturalHeight) return;
+              if (!cover.orientation) {
+                setDetectedOrientation(
+                  classifyDimensions(img.naturalWidth, img.naturalHeight)
+                );
+              }
+              if (!cover.width || !cover.height) {
+                setDetectedDims({
+                  width: img.naturalWidth,
+                  height: img.naturalHeight,
+                });
+              }
+            }}
+          />
+        )}
         <span className="case-study-zoom-hint" aria-hidden="true">
           Inspect ⤢
         </span>

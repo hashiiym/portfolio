@@ -1,4 +1,5 @@
 import type { MDXComponents } from 'mdx/types';
+import { MdxPre } from '@/components/ui/MdxPre';
 
 const components: MDXComponents = {
   h1: ({ children }) => (
@@ -45,11 +46,7 @@ const components: MDXComponents = {
       {children}
     </code>
   ),
-  pre: ({ children }) => (
-    <pre className="font-mono text-[13px] leading-relaxed bg-[#111111] border border-[#262626] rounded p-4 overflow-x-auto my-6 text-[#f5f5f5]">
-      {children}
-    </pre>
-  ),
+  pre: ({ children }) => <MdxPre>{children}</MdxPre>,
   blockquote: ({ children }) => (
     <blockquote className="border-l border-[#444444] pl-4 italic text-[#999999] my-6">
       {children}

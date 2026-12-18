@@ -52,6 +52,7 @@ export interface SectionVisibility {
   skills: boolean;
   trajectory: boolean;
   projects: boolean;
+  workshops?: boolean;
   journal: boolean;
   now: boolean;
   contact: boolean;

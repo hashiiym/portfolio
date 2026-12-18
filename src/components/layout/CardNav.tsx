@@ -42,6 +42,11 @@ const EXPLORE_LINKS: readonly NavDestination[] = [
     match: (pathname) => pathname.startsWith('/software'),
   },
   {
+    label: 'Workshops',
+    href: '/workshops',
+    match: (pathname) => pathname.startsWith('/workshops'),
+  },
+  {
     label: 'Journal',
     href: '/journal',
     match: (pathname) => pathname.startsWith('/journal'),
@@ -100,7 +105,7 @@ const HOVERED_WIDTH = 176;
 const COLLAPSED_HEIGHT = 40;
 const HOVERED_HEIGHT = 43;
 const DEFAULT_EXPANDED_WIDTH = 520;
-const DEFAULT_EXPANDED_HEIGHT = 356;
+const DEFAULT_EXPANDED_HEIGHT = 378;
 
 const CONTENT_CONTAINER_VARIANTS: Variants = {
   closed: {

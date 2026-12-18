@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { sanitizePublicUrl } from '@/lib/sanitize-url';
+import { CodeBlock } from '@/components/ui/CodeBlock';
 import type { TiptapMark, TiptapNode } from '@/types/journal';
 
 interface SafeArticleRendererProps {
@@ -190,15 +191,17 @@ function renderTiptapNode(node: TiptapNode, key: string): ReactNode {
         </blockquote>
       );
 
-    case 'codeBlock':
+    case 'codeBlock': {
+      const lang =
+        typeof node.attrs?.language === 'string'
+          ? node.attrs.language
+          : undefined;
       return (
-        <pre
-          key={key}
-          className="font-mono text-[13px] leading-relaxed bg-[#111111] border border-[#262626] rounded p-4 overflow-x-auto my-6 text-[#f5f5f5]"
-        >
-          <code>{getNodeText(node)}</code>
-        </pre>
+        <div key={key} className="my-6">
+          <CodeBlock code={getNodeText(node)} language={lang} showLineNumbers />
+        </div>
       );
+    }
 
     case 'image': {
       const src = sanitizePublicUrl(
@@ -316,6 +319,13 @@ function renderSanitizedMarkdown(markdown: string): ReactNode {
     }
 
     if (trimmed.startsWith('```')) {
+      const fenceMeta = trimmed.slice(3).trim();
+      const [langToken, ...restTokens] = fenceMeta.split(/\s+/);
+      const language = langToken || undefined;
+      const fileMatch = restTokens
+        .join(' ')
+        .match(/(?:file|filename)=([^\s]+)/i);
+      const filename = fileMatch ? fileMatch[1] : undefined;
       const codeLines: string[] = [];
       i++;
       while (i < lines.length && !lines[i].trim().startsWith('```')) {
@@ -324,12 +334,14 @@ function renderSanitizedMarkdown(markdown: string): ReactNode {
       }
       i++;
       blocks.push(
-        <pre
-          key={`md-${blockKey++}`}
-          className="font-mono text-[13px] leading-relaxed bg-[#111111] border border-[#262626] rounded p-4 overflow-x-auto my-6 text-[#f5f5f5]"
-        >
-          <code>{codeLines.join('\n')}</code>
-        </pre>
+        <div key={`md-${blockKey++}`} className="my-6">
+          <CodeBlock
+            code={codeLines.join('\n')}
+            language={language}
+            filename={filename}
+            showLineNumbers
+          />
+        </div>
       );
       continue;
     }

@@ -36,6 +36,12 @@ import type {
   SoftwareSpecsData,
   TechStackGroup,
 } from '@/types/project';
+import type {
+  WorkshopItem,
+  WorkshopRelatedProjectItem,
+  WorkshopResourceItem,
+  WorkshopSnippetItem,
+} from '@/types/workshop';
 
 type UnknownRow = Record<string, unknown>;
 
@@ -251,6 +257,7 @@ function mapSiteSettingsRow(row: UnknownRow | null): SiteSettingsData {
         vis?.projects,
         DEFAULT_SITE_SETTINGS.sectionVisibility.projects
       ),
+      workshops: asBoolean(vis?.workshops, true),
       journal: asBoolean(
         vis?.journal,
         DEFAULT_SITE_SETTINGS.sectionVisibility.journal
@@ -1185,3 +1192,227 @@ export const getPublicPlaygroundItems = unstable_cache(
     tags: ['portfolio:all', 'portfolio:playground'],
   }
 );
+
+function asFlexibleStringList(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return asStringArray(value);
+  }
+  if (typeof value === 'string') {
+    return value
+      .split(/\r?\n/)
+      .map((line) => line.replace(/^[-*•\d.)\s]+/, '').trim())
+      .filter(Boolean);
+  }
+  return [];
+}
+
+const WORKSHOP_SELECT =
+  '*, cover_media:media_assets!workshops_cover_media_id_fkey(id,public_url,alt_text,caption,asset_kind,mime_type,width,height,visibility,bucket), workshop_code_snippets(*), workshop_resources(*, media_assets!workshop_resources_media_id_fkey(id,public_url,alt_text,caption,asset_kind,mime_type,filename,visibility,bucket)), workshop_related_projects(*, projects(*, cover_media:media_assets!projects_cover_media_id_fkey(id,public_url,alt_text,caption,asset_kind,mime_type,width,height,visibility,bucket)))';
+
+function mapWorkshopRow(row: UnknownRow, index: number): WorkshopItem | null {
+  if (!isRowPubliclyVisible(row) || row.archived_at) return null;
+
+  const slug = asString(row.slug);
+  const title = asString(row.title);
+  if (!slug || !title) return null;
+
+  const rawDocCandidate = asRecord(row.description_doc);
+  const descriptionDoc =
+    rawDocCandidate && rawDocCandidate.type === 'doc'
+      ? (rawDocCandidate as unknown as TiptapNode)
+      : null;
+
+  const coverImage = mapPublicProjectImage(row.cover_media, title);
+
+  const rawSnippets = Array.isArray(row.workshop_code_snippets)
+    ? row.workshop_code_snippets
+    : [];
+  const codeSnippets: WorkshopSnippetItem[] = rawSnippets
+    .map((entry, idx): WorkshopSnippetItem | null => {
+      const rec = asRecord(entry);
+      if (!rec) return null;
+      const code = typeof rec.code === 'string' ? rec.code : '';
+      if (!code.trim()) return null;
+      const snippetTitle =
+        asString(rec.title) ??
+        asString(rec.filename) ??
+        `Snippet ${String(idx + 1).padStart(2, '0')}`;
+      return {
+        id: asString(rec.id) ?? `${slug}-snippet-${idx}`,
+        title: snippetTitle,
+        description: asString(rec.description),
+        language: asString(rec.language) ?? 'plaintext',
+        filename: asString(rec.filename),
+        code,
+        displayOrder: asNumber(rec.display_order, idx),
+      };
+    })
+    .filter((item): item is WorkshopSnippetItem => item !== null)
+    .sort((a, b) => a.displayOrder - b.displayOrder);
+
+  const rawResources = Array.isArray(row.workshop_resources)
+    ? row.workshop_resources
+    : [];
+  const resources: WorkshopResourceItem[] = rawResources
+    .map((entry, idx): WorkshopResourceItem | null => {
+      const rec = asRecord(entry);
+      if (!rec) return null;
+      const mediaRec = asRecord(rec.media_assets);
+      const publicAssetUrl =
+        mediaRec &&
+        mediaRec.visibility === 'public' &&
+        mediaRec.bucket === 'portfolio-public'
+          ? sanitizePublicUrl(asString(mediaRec.public_url))
+          : undefined;
+      const resolvedUrl =
+        publicAssetUrl ?? sanitizePublicUrl(asString(rec.external_url));
+      const resTitle =
+        asString(rec.title) ??
+        asString(mediaRec?.filename) ??
+        `Resource ${String(idx + 1).padStart(2, '0')}`;
+      if (!resolvedUrl || !resTitle) return null;
+      return {
+        id: asString(rec.id) ?? `${slug}-resource-${idx}`,
+        title: resTitle,
+        description: asString(rec.description),
+        resourceType: asString(rec.resource_type) ?? 'resource',
+        url: resolvedUrl,
+        isDownloadable: asBoolean(
+          rec.is_downloadable,
+          Boolean(publicAssetUrl)
+        ),
+        filename: asString(mediaRec?.filename),
+        mimeType: asString(mediaRec?.mime_type),
+        displayOrder: asNumber(rec.display_order, idx),
+      };
+    })
+    .filter((item): item is WorkshopResourceItem => item !== null)
+    .sort((a, b) => a.displayOrder - b.displayOrder);
+
+  const rawRelated = Array.isArray(row.workshop_related_projects)
+    ? row.workshop_related_projects
+    : [];
+  const relatedProjects: WorkshopRelatedProjectItem[] = rawRelated
+    .map((entry, idx): WorkshopRelatedProjectItem | null => {
+      const rec = asRecord(entry);
+      if (!rec) return null;
+      const proj = asRecord(rec.projects);
+      if (!proj || !isRowPubliclyVisible(proj)) return null;
+      const pSlug = asString(proj.slug);
+      const pTitle = asString(proj.title);
+      if (!pSlug || !pTitle) return null;
+      const rawWorld = asString(
+        proj.world ?? proj.category ?? proj.domain
+      )?.toLowerCase();
+      const world: ProjectWorld =
+        rawWorld === 'software' ? 'software' : 'hardware';
+      return {
+        id: asString(proj.id) ?? asString(rec.id) ?? `${slug}-proj-${idx}`,
+        slug: pSlug,
+        number:
+          asString(proj.project_number ?? proj.number) ??
+          String(idx + 1).padStart(2, '0'),
+        world,
+        title: pTitle,
+        summary: asString(proj.summary ?? proj.description) ?? '',
+        detailsUrl: `/${world}/${pSlug}`,
+        coverImage: mapPublicProjectImage(proj.cover_media, pTitle),
+        displayOrder: asNumber(rec.display_order, idx),
+      };
+    })
+    .filter((item): item is WorkshopRelatedProjectItem => item !== null)
+    .sort((a, b) => a.displayOrder - b.displayOrder);
+
+  return {
+    id: asString(row.id) ?? slug,
+    slug,
+    title,
+    subtitle: asString(row.subtitle),
+    summary: asString(row.summary) ?? '',
+    descriptionDoc,
+    descriptionMarkdown: asString(row.description_markdown) ?? null,
+    category: asString(row.category),
+    eventDate: asString(row.event_date)?.slice(0, 10),
+    location: asString(row.location),
+    durationLabel: asString(row.duration_label),
+    audienceLevel: asString(row.audience_level),
+    prerequisites: asFlexibleStringList(row.prerequisites),
+    learningOutcomes: asFlexibleStringList(row.learning_outcomes),
+    tags: asStringArray(row.tags),
+    repoUrl: sanitizePublicUrl(asString(row.repo_url)),
+    slidesUrl: sanitizePublicUrl(asString(row.slides_url)),
+    recordingUrl: sanitizePublicUrl(asString(row.recording_url)),
+    coverImage,
+    featured: asBoolean(row.featured, false),
+    displayOrder: asNumber(row.display_order, index),
+    publishedAt: asString(row.published_at)?.slice(0, 10),
+    seoTitle: asString(row.seo_title),
+    seoDescription: asString(row.seo_description),
+    codeSnippets,
+    resources,
+    relatedProjects,
+  };
+}
+
+export const getPublicWorkshops = unstable_cache(
+  async (): Promise<WorkshopItem[]> => {
+    const supabase = createPublicSupabaseClient();
+    if (!supabase) return [];
+
+    try {
+      const { data, error } = await supabase
+        .from('workshops')
+        .select(WORKSHOP_SELECT)
+        .order('display_order', { ascending: true });
+
+      if (error || !data) return [];
+
+      return (data as UnknownRow[])
+        .map((row, index) => mapWorkshopRow(row, index))
+        .filter((item): item is WorkshopItem => item !== null);
+    } catch {
+      return [];
+    }
+  },
+  ['supabase-public', 'workshops', 'all'],
+  {
+    revalidate: DEFAULT_REVALIDATE_SECONDS,
+    tags: ['portfolio:all', 'portfolio:workshops', 'portfolio:projects'],
+  }
+);
+
+export async function getPublicWorkshopBySlug(
+  slug: string
+): Promise<WorkshopItem | null> {
+  const cachedFetcher = unstable_cache(
+    async (): Promise<WorkshopItem | null> => {
+      const supabase = createPublicSupabaseClient();
+      if (!supabase) return null;
+
+      try {
+        const { data, error } = await supabase
+          .from('workshops')
+          .select(WORKSHOP_SELECT)
+          .eq('slug', slug)
+          .maybeSingle();
+
+        if (error || !data) return null;
+        return mapWorkshopRow(data as UnknownRow, 0);
+      } catch {
+        return null;
+      }
+    },
+    ['supabase-public', 'workshop', slug],
+    {
+      revalidate: DEFAULT_REVALIDATE_SECONDS,
+      tags: [
+        'portfolio:all',
+        'portfolio:workshops',
+        `portfolio:workshops:${slug}`,
+        'portfolio:projects',
+      ],
+    }
+  );
+
+  return cachedFetcher();
+}
